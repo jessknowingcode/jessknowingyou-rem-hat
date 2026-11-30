@@ -693,10 +693,8 @@ function renderPoster() {
   }
 
   const { hT, hB } = poster, yT = P.y + (top - hT)/2;
-  // top row: pills + pixel hearts
+  // top row: pixel hearts
   const ph = Math.max(hT*.15, 22), rowY = yT + Math.max(hT*.15, ph*.75);
-  pill(g, P.x + P.w*.15, rowY, ph, 'Số 01', GREEN, '#fff');
-  pill(g, P.x + P.w*.85, rowY, ph, '2026', GREEN, '#fff');
   const hc = ph/7.5, hw = 7*hc, gapH = hc*2.2, nH = 5;
   let hx = cxP - (nH*hw + (nH-1)*gapH)/2;
   for (let i = 0; i < nH; i++, hx += hw + gapH) pxHeart(g, hx, rowY - 3*hc, hc, i % 2 ? PINK : RED);
@@ -707,20 +705,6 @@ function renderPoster() {
   fitFont(g, 'Rèm hạt', s => `600 ${s}px "Be Vietnam Pro",sans-serif`, ry*.82, rx*1.5);
   g.fillText('Rèm hạt', cxP, oy + ry*.04);
 
-  // circled characters flanking the oval
-  const side = (P.w/2 - rx) / 2, cr = Math.min(side*.62, ry*.6);
-  [['Vui', cxP - rx - side*.9], ['Đẹp', cxP + rx + side*.9]].forEach(([ch, x]) => {
-    g.beginPath(); g.arc(x, oy, cr, 0, Math.PI*2); g.fillStyle = GREEN; g.fill();
-    g.lineWidth = cr*.1; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x, oy, cr*.82, 0, Math.PI*2); g.stroke();
-    g.fillStyle = '#fff';
-    fitFont(g, ch, s => `600 ${s}px "Be Vietnam Pro",sans-serif`, cr*.62, cr*1.2);
-    g.fillText(ch, x, oy + cr*.08);
-  });
-  // tiny vertical text, like the reference's "YOUNG / START"
-  g.font = `600 ${Math.max(7, hT*.055)}px "Be Vietnam Pro",sans-serif`; g.fillStyle = RED;
-  [['Kiểu', P.x + P.w*.03], ['Xưa', P.x + P.w*.97]].forEach(([t, x]) => {
-    [...t].forEach((ch, i) => g.fillText(ch, x, oy - ry*.6 + i*hT*.065));
-  });
 
   // bottom: heart chain
   const bY = CB.y + CB.h + (bot - hB)/2, cc = Math.max(1, hB*.07), cw = 7*cc + cc*2;

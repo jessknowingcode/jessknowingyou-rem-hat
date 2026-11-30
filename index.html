@@ -644,6 +644,30 @@ function flourish(g, x, y, w, col, flip) {
     g.fillRect(x + px * c, y + m[i + 1] * c, c + .4, c + .4);
   }
 }
+// text rendered as a grid of glossy beads: big glyphs are averaged down to one pixel per bead
+function beadText(g, text, cx, cy, maxH, maxW, col, rows = 22) {
+  const font = s => `600 ${s}px "Be Vietnam Pro",sans-serif`, S = 12, fs = rows * S * .56;
+  const big = document.createElement('canvas'), bg = big.getContext('2d');
+  bg.font = font(fs);
+  const cols = Math.ceil(bg.measureText(text).width / S) + 2;
+  big.width = cols * S; big.height = rows * S;
+  bg.font = font(fs); bg.textAlign = 'center'; bg.textBaseline = 'middle'; bg.fillStyle = '#000';
+  bg.fillText(text, big.width / 2, big.height * .52);
+  const sm = document.createElement('canvas'), sg = sm.getContext('2d');
+  sm.width = cols; sm.height = rows;
+  sg.imageSmoothingEnabled = true; sg.imageSmoothingQuality = 'high';
+  sg.drawImage(big, 0, 0, cols, rows);
+  const d = sg.getImageData(0, 0, cols, rows).data;
+  const p = Math.min(maxH / rows, maxW / cols), r = p * .47, x0 = cx - cols * p / 2, y0 = cy - rows * p / 2;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (d[(y * cols + x) * 4 + 3] < 80) continue;
+    const bx = x0 + (x + .5) * p, by = y0 + (y + .5) * p;
+    const gr = g.createRadialGradient(bx - r*.35, by - r*.4, r*.05, bx, by, r);
+    gr.addColorStop(0, mixHex(col, '#ffffff', .75)); gr.addColorStop(.35, col); gr.addColorStop(1, mixHex(col, '#2a0008', .45));
+    g.fillStyle = gr; g.beginPath(); g.arc(bx, by, r, 0, Math.PI * 2); g.fill();
+  }
+  return cols * p;
+}
 function rng(seed) { return () => (seed = seed * 16807 % 2147483647) / 2147483647; }
 function fitFont(g, text, font, size, maxW) {
   g.font = font(size);
@@ -740,11 +764,9 @@ function renderPoster() {
   const { hT, hB } = poster, yT = P.y + (top - hT)/2;
   const oy = yT + hT*.5, rx = P.w*.3, ry = hT*.3;
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = RED;
-  fitFont(g, 'Rèm hạt', s => `600 ${s}px "Be Vietnam Pro",sans-serif`, ry*.82, rx*1.2);
-  g.fillText('Rèm hạt', cxP, oy + ry*.04);
+  const tw = beadText(g, 'Rèm hạt', cxP, oy, hT*.8, rx*1.45, RED);
   // pink pixel flourishes either side of the title
-  const tw = g.measureText('Rèm hạt').width, fw = Math.min((P.w - tw)/2 - P.w*.07, hT*.85/.8);
+  const fw = Math.min((P.w - tw)/2 - P.w*.07, hT*.85/.8);
   flourish(g, cxP - tw/2 - P.w*.02 - fw, oy - fw*.42, fw, PINK, false);
   flourish(g, cxP + tw/2 + P.w*.02, oy - fw*.42, fw, PINK, true);
 

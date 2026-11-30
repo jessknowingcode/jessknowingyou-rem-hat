@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rèm Hạt · Bead Curtain Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#3b2f2a; --red:#e3262f; --green:#139a4c; --pink:#f45d9a; --cyan:#68d6de; --accent:#e3262f; --line:#e7d9c4;
+    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --hearts:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='6' shape-rendering='crispEdges'%3E%3Cpath fill='%23e3262f' d='M1 0h2v1h1V0h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1H0V1h1z'/%3E%3Cpath fill='%23f45d9a' transform='translate(9 0)' d='M1 0h2v1h1V0h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1H0V1h1z'/%3E%3C/svg%3E"); }
+  * { box-sizing:border-box; }
+  html,body { height:100%; }
+  body { margin:0; font-size:14px; font-weight:600; display:flex; font-family:"Be Vietnam Pro",sans-serif; color:var(--ink); overflow:hidden;
+    background:var(--grain), radial-gradient(circle at 15% 20%, rgba(214,20,52,.35), transparent 30%), radial-gradient(circle at 80% 85%, rgba(214,20,52,.3), transparent 28%), linear-gradient(135deg,#ff93c6,#ea5a9f); }
+  aside { --y:#ffe500; --p:#ec4f9e; --g:#7cc845; --br:#6d3b2e; --rd:#e8322b;
+    width:350px; flex:none; margin:16px 0 16px 16px; padding:16px 0; overflow-y:auto; scrollbar-width:none; position:relative;
+    background:linear-gradient(180deg, #ffe500 0%, #ffd36b 35%, #ffa8cf 75%, #ff8fc2 100%); box-shadow:0 8px 22px rgba(120,0,50,.35); }
+  aside { border-radius:24px; }
+  .panel { display:flex; flex-direction:column; gap:16px; }
+  .blk { display:flex; flex-direction:column; gap:8px; padding:0 16px; }
+  .blk > * { margin:0 !important; }
+  .blk > label.f:not(:first-child) { margin-top:8px !important; }
+  input[type=range] { height:20px; }
+  h1 { margin:0; text-align:center; font-weight:600; font-size:30px; line-height:1.1; color:var(--p);
+    text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,4px 4px 0 var(--br); }
+  label.f { display:block; font-size:14px; font-weight:600; margin:0; color:var(--br); }
+  label.f:not(.chk) { display:flex; align-items:center; justify-content:flex-start; gap:6px; text-align:left; padding-left:4px; }
+  label.f .vi { color:#d81b72; font-weight:600; }
+  label.f output { background:#fff; color:#d81b72; border-radius:24px; padding:1px 10px; font-weight:600; }
+  .btn .vi { font-weight:600; }
+  select, input[type=range] { width:100%; }
+  select, .btn { -webkit-appearance:none; appearance:none; display:flex; align-items:center; justify-content:center; width:100%; height:44px; padding:0 32px; border:0; border-radius:24px; box-shadow:none; font:inherit; font-size:14px; line-height:normal; text-align:center; text-align-last:center; cursor:pointer; }
+  select { background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236d3b2e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center; color:var(--br); }
+  input[type=range] { accent-color:var(--br); }
+  .row { display:flex; gap:16px; align-items:center; justify-content:center; }
+  .chk { display:flex; align-items:center; justify-content:flex-start; padding-left:4px; gap:8px; font-size:14px; font-weight:600; margin:0; cursor:pointer; color:var(--br); }
+  .row .chk { padding-left:0; }
+  .chk input { accent-color:var(--g); width:16px; height:16px; }
+  .btn { gap:6px; background:var(--rd); color:#fff; transition:transform .08s; }
+  .btn:active { transform:scale(.97); }
+  .btn.pinkbtn { background:var(--p); }
+  .btn.green { background:var(--g); margin-top:0; }
+  .btn .vi { color:var(--y); }
+  .btn.alt { background:var(--y); color:var(--p); margin-top:0; }
+  .btn:disabled { opacity:.75; cursor:default; }
+  .btns .btn { padding:0 4px; white-space:nowrap; }
+  .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  input[type=color] { -webkit-appearance:none; appearance:none; width:28px; height:28px; flex:none; border:2px solid #fff; border-radius:50%; padding:0; background:none; cursor:pointer; }
+  input[type=color]::-webkit-color-swatch-wrapper { padding:0; }
+  input[type=color]::-webkit-color-swatch { border:0; border-radius:50%; }
+  input[type=color]::-moz-color-swatch { border:0; border-radius:50%; }
+  .stats { text-align:center; font-size:14px; color:var(--br); line-height:1.5; }
+  main { flex:1; position:relative; }
+  canvas { display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
+  .drop { position:absolute; inset:14px; border:3px dashed var(--red); border-radius:24px; text-align:center; background:rgba(255,240,248,.75); display:none; align-items:center; justify-content:center; font-size:14px; font-weight:600; color:var(--red); pointer-events:none; }
+  body.dragging .drop { display:flex; }
+  .hint { position:absolute; left:50%; bottom:4px; transform:translateX(-50%); padding:6px 14px; border-radius:24px; background:var(--green); color:#fff; font-size:14px; font-weight:600; pointer-events:none; transition:opacity 1s; white-space:nowrap; max-width:calc(100% - 24px); box-sizing:border-box; }
+  body.start aside { display:none; }
+  body.start canvas { cursor:pointer; }
+  body.start .hint { display:none; }
+  @media (max-width:700px) {
+    body.start main { height:100%; flex:1; }
+    body { flex-direction:column; overflow:auto; }
+    aside { width:auto; margin:0 14px 16px; overflow:visible; }
+    main { order:-1; height:72vh; flex:none; }
+    .hint { white-space:normal; text-align:center; width:max-content; line-height:1.3; }
+  }
+</style>
+</head>
+<body class="start">
+<aside>
+ <div class="panel">
+  <section class="blk yel">
+    <h1>Rèm hạt</h1>
+    <button class="btn pinkbtn" id="uploadBtn">Upload another photo</button>
+    <input type="file" id="file" accept="image/*" hidden>
+  </section>
+  <section class="blk pnk">
+    <label class="f">Strands <span class="vi">· sợi</span> <output id="colsOut"></output></label>
+    <input type="range" id="cols" min="16" max="90" value="44">
+
+    <label class="f">Bead colours <span class="vi">· màu hạt</span></label>
+    <select id="palette">
+      <option value="candy">Kẹo ngọt · Candy pop</option>
+      <option value="tet">Ngày Tết · Lunar new year</option>
+      <option value="neon">Đèn neon · Neon night</option>
+      <option value="original">Màu ảnh gốc · Original photo</option>
+    </select>
+
+    <label class="f">Bead style <span class="vi">· kiểu hạt</span></label>
+    <select id="style">
+      <option value="glossy">Glossy plastic</option>
+      <option value="pearl">Pearl</option>
+      <option value="crystal">Crystal</option>
+      <option value="cube">Pony bead</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="gap" checked> Small gaps between beads</label>
+  </section>
+  <section class="blk yel">
+    <label class="f">Top <span class="vi">· đầu rèm</span></label>
+    <select id="header">
+      <option value="lace">Lace ruffle &amp; bows</option>
+      <option value="rail">White plastic rail</option>
+      <option value="wood">Wooden rod</option>
+      <option value="none">None</option>
+    </select>
+
+    <label class="f">Fringe <span class="vi">· tua</span> <output id="fringeOut"></output></label>
+    <input type="range" id="fringe" min="0" max="12" value="4">
+    <select id="fringeColor">
+      <option value="auto">Tự động · Auto</option>
+      <option value="#ffffff">Trắng · White</option>
+      <option value="#ffd93b">Vàng · Yellow</option>
+      <option value="#d81e2c">Đỏ · Red</option>
+      <option value="#f4a6b8">Hồng · Pink</option>
+      <option value="#2e9e4f">Xanh lá · Green</option>
+      <option value="#3d7fd6">Xanh dương · Blue</option>
+      <option value="#222222">Đen · Black</option>
+    </select>
+
+    <label class="f">Poster <span class="vi">· giấy</span></label>
+    <div class="row" style="justify-content:flex-start;padding-left:4px;gap:12px">
+      <input type="color" id="wall" value="#68d6de">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label class="chk"><input type="checkbox" id="sun"> Sunlight</label>
+        <label class="chk"><input type="checkbox" id="sound"> Bead clack sounds</label>
+      </div>
+    </div>
+  </section>
+  <section class="blk pnk">
+    <button class="btn green" id="shake">Shake <span class="vi">· lắc</span></button>
+    <div class="btns">
+      <button class="btn alt" id="save">Save JPEG</button>
+      <button class="btn alt" id="video">Save video</button>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+ </div>
+</aside>
+
+<main id="stage">
+  <canvas id="c"></canvas>
+  <div class="drop">Drop your photo · Thả ảnh vào đây</div>
+  <div class="hint" id="hint">Tap the curtain · or drop a photo anywhere</div>
+</main>
+
+<script>
+(() => {
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+
+const PALETTES = {
+  candy:  ['#ffffff','#ffe14d','#ff9f1c','#ff4d6d','#ff85c0','#b14dff','#4d6bff','#20c4f4','#22d39a','#7ad13d','#5a3a2e','#111111'],
+  tet:    ['#fff6e0','#ffd23f','#f5a300','#ff7a1a','#e8322b','#9e0f1a','#ff9ec4','#e2368a','#7b3fb0','#2f63c8','#1fa0a0','#3fa34d','#1d5c34','#3b1f14'],
+  neon:   ['#ffffff','#faff00','#ffb000','#ff3b3b','#ff2fa8','#c23bff','#5b4bff','#00c8ff','#00f0a0','#7dff3a','#3a2a6a','#0d0d1a'],
+};
+
+const state = {
+  cols:44, palette:'candy', style:'glossy', gap:true, header:'lace',
+  fringe:4, fringeColor:'auto', wall:'#68d6de', sun:false, sound:false,
+};
+
+let W = 0, H = 0, DPR = 1;
+let srcImg = null, grid = null;
+let sp = 10, ox = 0, topY = 0, headerUnits = 0;
+let N = 0, X, Y, PX, PY, CI, start = [], lens = [], AX = [], maxLen = 0;
+let sprites = [], spriteSize = 0;
+
+// ---------- colour helpers ----------
+const hexToRgb = h => { const n = parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; };
+const rgbToHex = (r,g,b) => '#' + ((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1);
+const mix = (hex, t, target) => { const a = hexToRgb(hex), b = hexToRgb(target);
+  return `rgb(${a[0]+(b[0]-a[0])*t|0},${a[1]+(b[1]-a[1])*t|0},${a[2]+(b[2]-a[2])*t|0})`; };
+const lighten = (h,t) => mix(h,t,'#ffffff');
+const darken  = (h,t) => mix(h,t,'#000000');
+const cdist = (a,b) => { const rm=(a[0]+b[0])/2, dr=a[0]-b[0], dg=a[1]-b[1], db=a[2]-b[2];
+  return (2+rm/256)*dr*dr + 4*dg*dg + (2+(255-rm)/256)*db*db; };
+
+// ---------- image -> bead grid ----------
+function buildGrid() {
+  const iw = srcImg.width, ih = srcImg.height;
+  const cols = state.cols;
+  const rows = Math.max(4, Math.min(160, Math.round(cols * ih / iw)));
+  // two-step downscale for nicer colour averaging
+  const mid = document.createElement('canvas');
+  mid.width = cols*4; mid.height = rows*4;
+  const mg = mid.getContext('2d');
+  mg.fillStyle = '#fff'; mg.fillRect(0,0,mid.width,mid.height);
+  mg.imageSmoothingQuality = 'high';
+  mg.drawImage(srcImg, 0, 0, mid.width, mid.height);
+  const off = document.createElement('canvas');
+  off.width = cols; off.height = rows;
+  const g = off.getContext('2d', { willReadFrequently:true });
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(mid, 0, 0, cols, rows);
+  const data = g.getImageData(0,0,cols,rows).data;
+
+  const cells = new Uint16Array(cols*rows);
+  let pal;
+  if (state.palette === 'original') {
+    pal = []; const map = new Map();
+    const q = v => Math.min(255, Math.round(v/51)*51);
+    for (let i = 0; i < cols*rows; i++) {
+      const hex = rgbToHex(q(data[i*4]), q(data[i*4+1]), q(data[i*4+2]));
+      if (!map.has(hex)) { map.set(hex, pal.length); pal.push(hex); }
+      cells[i] = map.get(hex);
+    }
+  } else {
+    pal = PALETTES[state.palette].slice();
+    const prgb = pal.map(hexToRgb);
+    for (let i = 0; i < cols*rows; i++) {
+      const c = [data[i*4], data[i*4+1], data[i*4+2]];
+      let best = 0, bd = Infinity;
+      for (let k = 0; k < prgb.length; k++) { const d = cdist(c, prgb[k]); if (d < bd) { bd = d; best = k; } }
+      cells[i] = best;
+    }
+  }
+
+  let fringeIdx;
+  if (state.fringeColor === 'auto') {
+    const count = new Map();
+    for (let i = 0; i < cols; i++) { const k = cells[(rows-1)*cols+i]; count.set(k, (count.get(k)||0)+1); }
+    fringeIdx = [...count.entries()].sort((a,b) => b[1]-a[1])[0][0];
+  } else {
+    fringeIdx = pal.indexOf(state.fringeColor);
+    if (fringeIdx < 0) { fringeIdx = pal.length; pal.push(state.fringeColor); }
+  }
+  grid = { cols, rows, cells, pal, fringeIdx };
+}
+
+// ---------- bead sprites ----------
+function makeSprite(hex) {
+  const S = spriteSize, px = Math.max(4, Math.ceil(S*DPR)), k = px/S;
+  const c = document.createElement('canvas'); c.width = c.height = px;
+  const g = c.getContext('2d'); g.scale(k,k);
+  const m = S/2, r = sp * (state.gap ? 0.44 : 0.5);
+  const st = state.style;
+
+  // shadow params are in device pixels (not affected by scale)
+  g.shadowColor = 'rgba(40,20,10,.32)';
+  g.shadowBlur = sp*0.22*k; g.shadowOffsetX = sp*0.1*k; g.shadowOffsetY = sp*0.16*k;
+
+  g.beginPath();
+  if (st === 'cube') g.roundRect(m-r*.92, m-r*.92, r*1.84, r*1.84, r*.3);
+  else if (st === 'crystal') for (let i = 0; i < 8; i++) { const a = i*Math.PI/4 + Math.PI/8; g.lineTo(m+Math.cos(a)*r, m+Math.sin(a)*r); }
+  else g.arc(m, m, r, 0, Math.PI*2);
+  g.closePath();
+
+  let grad;
+  if (st === 'glossy') {
+    grad = g.createRadialGradient(m-r*.35, m-r*.4, r*.05, m, m, r*1.05);
+    grad.addColorStop(0, lighten(hex,.55)); grad.addColorStop(.4, hex); grad.addColorStop(1, darken(hex,.35));
+  } else if (st === 'matte') {
+    grad = g.createRadialGradient(m-r*.3, m-r*.3, r*.1, m, m, r);
+    grad.addColorStop(0, lighten(hex,.18)); grad.addColorStop(.6, hex); grad.addColorStop(1, darken(hex,.22));
+  } else if (st === 'pearl') {
+    grad = g.createRadialGradient(m-r*.3, m-r*.35, 0, m, m, r);
+    grad.addColorStop(0, '#ffffff'); grad.addColorStop(.25, lighten(hex,.5));
+    grad.addColorStop(.75, lighten(hex,.12)); grad.addColorStop(1, mix(hex,.35,'#7a6a8a'));
+  } else if (st === 'crystal') {
+    grad = g.createRadialGradient(m-r*.2, m-r*.25, 0, m, m, r);
+    grad.addColorStop(0, lighten(hex,.45)); grad.addColorStop(.6, hex); grad.addColorStop(1, darken(hex,.25));
+    g.globalAlpha = .88;
+  } else {
+    grad = g.createLinearGradient(m-r, m-r, m+r, m+r);
+    grad.addColorStop(0, lighten(hex,.35)); grad.addColorStop(.5, hex); grad.addColorStop(1, darken(hex,.28));
+  }
+  g.fillStyle = grad; g.fill();
+  g.shadowColor = 'transparent'; g.globalAlpha = 1;
+
+  if (st === 'glossy') {
+    g.save(); g.translate(m-r*.33, m-r*.4); g.rotate(-.6);
+    g.beginPath(); g.ellipse(0,0, r*.3, r*.17, 0, 0, Math.PI*2);
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.fill(); g.restore();
+    g.beginPath(); g.arc(m, m, r*.8, .2, 1.4);
+    g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = r*.1; g.stroke();
+  } else if (st === 'pearl') {
+    g.beginPath(); g.arc(m+r*.3, m+r*.35, r*.28, 0, Math.PI*2);
+    g.fillStyle = 'rgba(255,215,240,.3)'; g.fill();
+  } else if (st === 'crystal') {
+    const v = []; for (let i = 0; i < 8; i++) { const a = i*Math.PI/4 + Math.PI/8; v.push([m+Math.cos(a)*r, m+Math.sin(a)*r]); }
+    for (let i = 0; i < 8; i++) {
+      g.beginPath(); g.moveTo(m,m); g.lineTo(...v[i]); g.lineTo(...v[(i+1)%8]); g.closePath();
+      g.fillStyle = i%2 ? 'rgba(255,255,255,.16)' : 'rgba(0,0,0,.07)'; g.fill();
+    }
+    g.beginPath();
+    for (let i = 0; i < 8; i++) { const a = i*Math.PI/4 + Math.PI/8; g.lineTo(m+Math.cos(a)*r*.45, m+Math.sin(a)*r*.45); }
+    g.closePath(); g.fillStyle = 'rgba(255,255,255,.22)'; g.fill();
+    const sx = m-r*.4, sy = m-r*.42, s = r*.32;
+    g.beginPath(); g.moveTo(sx, sy-s); g.lineTo(sx+s*.18, sy); g.lineTo(sx, sy+s); g.lineTo(sx-s*.18, sy); g.closePath();
+    g.moveTo(sx-s, sy); g.lineTo(sx, sy+s*.18); g.lineTo(sx+s, sy); g.lineTo(sx, sy-s*.18); g.closePath();
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.fill();
+  } else if (st === 'cube') {
+    g.beginPath(); g.arc(m, m, r*.22, 0, Math.PI*2);
+    g.fillStyle = darken(hex,.5); g.fill();
+    g.beginPath(); g.roundRect(m-r*.7, m-r*.78, r*.9, r*.16, r*.08);
+    g.fillStyle = 'rgba(255,255,255,.4)'; g.fill();
+  }
+  return c;
+}
+
+// ---------- physics ----------
+function buildSim() {
+  const { cols, rows, cells, pal, fringeIdx } = grid;
+  const fr = state.fringe;
+  headerUnits = { lace:2.6, rail:1.6, wood:1.4, none:0.4 }[state.header];
+  const B = poster.CB;
+  sp = Math.min(B.w/cols, B.h/(rows + fr + headerUnits + 0.5));
+  ox = B.x + (B.w - cols*sp)/2;
+  topY = B.y + (B.h - (rows + fr + headerUnits)*sp)/2 + headerUnits*sp;
+
+  start = []; lens = []; AX = []; N = 0;
+  for (let i = 0; i < cols; i++) {
+    const f = fr > 0 ? Math.max(0, fr - (Math.random() < .35 ? 1 : 0)) : 0;
+    start.push(N); lens.push(rows + f); AX.push(ox + (i+.5)*sp); N += rows + f;
+  }
+  maxLen = Math.max(...lens);
+  X = new Float32Array(N); Y = new Float32Array(N);
+  PX = new Float32Array(N); PY = new Float32Array(N); CI = new Uint16Array(N);
+  for (let i = 0; i < cols; i++) for (let j = 0; j < lens[i]; j++) {
+    const k = start[i]+j;
+    X[k] = PX[k] = AX[i]; Y[k] = PY[k] = topY + (j+.5)*sp;
+    CI[k] = j < rows ? cells[j*cols+i] : fringeIdx;
+  }
+  spriteSize = sp*1.7;
+  sprites = pal.map(makeSprite);
+
+  const used = new Set(CI).size;
+  $('stats').innerHTML = `${cols} strands × ${rows} beads<br>${N.toLocaleString()} beads · ${used} colours`;
+}
+
+const mouse = { x:0, y:0, lx:0, ly:0, active:false };
+function step() {
+  if (!N) return;
+  const g = sp*0.035, damp = 0.985;
+  for (let k = 0; k < N; k++) {
+    const vx = (X[k]-PX[k])*damp, vy = (Y[k]-PY[k])*damp;
+    PX[k] = X[k]; PY[k] = Y[k];
+    X[k] += vx; Y[k] += vy + g;
+  }
+  if (mouse.active) {
+    const lim = sp*1.5;
+    const mvx = Math.max(-lim, Math.min(lim, mouse.x-mouse.lx));
+    const mvy = Math.max(-lim, Math.min(lim, mouse.y-mouse.ly));
+    const speed = Math.hypot(mvx, mvy);
+    const R = sp*2.2, R2 = R*R, core = sp*0.9;
+    let hits = 0;
+    for (let k = 0; k < N; k++) {
+      const dx = X[k]-mouse.x, dy = Y[k]-mouse.y, d2 = dx*dx+dy*dy;
+      if (d2 >= R2) continue;
+      const d = Math.sqrt(d2) || 1e-3, w = 1 - d/R;
+      X[k] += mvx*w*0.35; Y[k] += mvy*w*0.15;
+      if (d < core) { const p = core-d; X[k] += dx/d*p*0.5; Y[k] += dy/d*p*0.2; }
+      if (speed > 2 && w > .5) hits++;
+    }
+    if (hits) clack(Math.min(.25, .03 + hits*.006) * Math.min(1, speed/15));
+    mouse.lx = mouse.x; mouse.ly = mouse.y;
+  }
+  // follow-the-leader: keeps each string inextensible, anchored at the top.
+  // Shifting PX/PY by the same correction stops the constraint from injecting energy.
+  for (let i = 0; i < lens.length; i++) {
+    let ax = AX[i], ay = topY, rest = sp*0.5;
+    for (let j = 0, k = start[i]; j < lens[i]; j++, k++) {
+      const dx = X[k]-ax, dy = Y[k]-ay, d = Math.hypot(dx,dy) || 1e-6;
+      const nx = ax + dx/d*rest, ny = ay + dy/d*rest;
+      PX[k] += (nx - X[k]) * 0.92; PY[k] += (ny - Y[k]) * 0.92;
+      X[k] = nx; Y[k] = ny;
+      ax = nx; ay = ny; rest = sp;
+    }
+  }
+}
+
+function shake() {
+  for (let i = 0; i < lens.length; i++) {
+    const amp = (Math.random()-.5)*sp*0.8;
+    for (let j = 0; j < lens[i]; j++) PX[start[i]+j] -= amp * (j/lens[i]);
+  }
+  clack(.2);
+}
+
+// ---------- sound ----------
+let actx = null, noise = null, lastClack = 0;
+function clack(vol) {
+  if (!state.sound) return;
+  const now = performance.now(); if (now - lastClack < 28) return; lastClack = now;
+  if (!actx) {
+    actx = new AudioContext();
+    noise = actx.createBuffer(1, actx.sampleRate*0.06, actx.sampleRate);
+    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length, 4);
+  }
+  const t = actx.currentTime;
+  const src = actx.createBufferSource(); src.buffer = noise;
+  const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2200 + Math.random()*3500; f.Q.value = 6;
+  const gn = actx.createGain(); gn.gain.value = vol;
+  src.connect(f).connect(gn).connect(actx.destination);
+  src.start(t);
+}
+
+// ---------- drawing ----------
+function drawBow(x, y, s) {
+  ctx.fillStyle = '#c8202c';
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-s, y-s*.6); ctx.lineTo(x-s, y+s*.6); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+s, y-s*.6); ctx.lineTo(x+s, y+s*.6); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-s*.5, y+s*1.1); ctx.lineTo(x-s*.2, y+s*1.1); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+s*.5, y+s*1.1); ctx.lineTo(x+s*.2, y+s*1.1); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, s*.28, 0, Math.PI*2); ctx.fillStyle = '#9e1620'; ctx.fill();
+}
+
+function drawHook(x, y) {
+  ctx.strokeStyle = '#b9b2a8'; ctx.lineWidth = Math.max(1.5, sp*.12);
+  ctx.beginPath(); ctx.arc(x, y, sp*.35, Math.PI, Math.PI*2.2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y-sp*.6, sp*.18, 0, Math.PI*2); ctx.fillStyle = '#d8d2c8'; ctx.fill();
+}
+
+function drawHeader() {
+  const L = ox - sp*.7, R = ox + grid.cols*sp + sp*.7, w = R - L;
+  ctx.save();
+  if (state.header === 'lace') {
+    const barTop = topY - 2.6*sp, barH = 1.1*sp;
+    drawHook(L + w*.2, barTop); drawHook(R - w*.2, barTop);
+    ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = sp*.5; ctx.shadowOffsetY = sp*.2;
+    const rTop = barTop + barH*.8, rBot = topY + sp*.75, sw = Math.max(sp*.9, 6);
+    const n = Math.round(w/sw), sw2 = w/n;
+    ctx.beginPath(); ctx.moveTo(L, rTop); ctx.lineTo(R, rTop); ctx.lineTo(R, rBot - sw2/2);
+    for (let k = n-1; k >= 0; k--) ctx.arc(L + (k+.5)*sw2, rBot - sw2/2, sw2/2, 0, Math.PI);
+    ctx.closePath(); ctx.fillStyle = '#fbfaf7'; ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(0,0,0,.06)'; ctx.lineWidth = 1;
+    for (let k = 0; k <= n; k++) { const x = L + k*sw2; ctx.beginPath(); ctx.moveTo(x, rTop); ctx.lineTo(x, rBot - sw2*.5); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(160,150,140,.25)';
+    for (let k = 0; k < n; k++) { ctx.beginPath(); ctx.arc(L + (k+.5)*sw2, rBot - sw2*.55, sw2*.13, 0, Math.PI*2); ctx.fill(); }
+    ctx.shadowColor = 'rgba(0,0,0,.15)'; ctx.shadowBlur = sp*.3; ctx.shadowOffsetY = sp*.1;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(L, barTop, w, barH);
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = '#d42a35';
+    for (let x = L + sp*.5; x < R - sp*.3; x += sp*.8) ctx.fillRect(x, barTop + barH*.45, sp*.4, Math.max(1, barH*.12));
+    const bows = Math.max(3, Math.round(grid.cols/9));
+    for (let b = 0; b < bows; b++) drawBow(L + (b+.5)*w/bows, barTop + barH*.45, sp*.55);
+  } else if (state.header === 'rail') {
+    const top = topY - 1.5*sp, h = 1.3*sp;
+    drawHook(W/2, top);
+    ctx.shadowColor = 'rgba(0,0,0,.2)'; ctx.shadowBlur = sp*.5; ctx.shadowOffsetY = sp*.25;
+    const gr = ctx.createLinearGradient(0, top, 0, top+h);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(.7, '#f1efea'); gr.addColorStop(1, '#d9d5cc');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(L-sp*.3, top, w+sp*.6, h, sp*.25); ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = 'rgba(0,0,0,.05)'; ctx.fillRect(L+sp*.3, top+h*.15, sp*.15, h*.7); ctx.fillRect(R-sp*.45, top+h*.15, sp*.15, h*.7);
+  } else if (state.header === 'wood') {
+    const cy = topY - .55*sp, h = .9*sp;
+    ctx.strokeStyle = 'rgba(90,60,40,.6)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(L+w*.1, cy); ctx.lineTo(W/2, cy-3*sp); ctx.lineTo(R-w*.1, cy); ctx.stroke();
+    drawHook(W/2, cy-3*sp);
+    ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = sp*.5; ctx.shadowOffsetY = sp*.25;
+    const gr = ctx.createLinearGradient(0, cy-h/2, 0, cy+h/2);
+    gr.addColorStop(0, '#c99566'); gr.addColorStop(.4, '#a8713f'); gr.addColorStop(1, '#6e4524');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(L-sp, cy-h/2, w+sp*2, h, h/2); ctx.fill();
+    for (const x of [L-sp*1.2, R+sp*1.2]) {
+      const kg = ctx.createRadialGradient(x-h*.2, cy-h*.2, 0, x, cy, h*.75);
+      kg.addColorStop(0, '#d7a679'); kg.addColorStop(1, '#5d3a1e');
+      ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(x, cy, h*.75, 0, Math.PI*2); ctx.fill();
+    }
+  } else {
+    ctx.strokeStyle = 'rgba(60,40,30,.5)'; ctx.lineWidth = Math.max(1, sp*.08);
+    ctx.beginPath(); ctx.moveTo(L, topY); ctx.lineTo(R, topY); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawSun(mode) {
+  ctx.save();
+  if (mode === 'wall') {
+    ctx.fillStyle = 'rgba(0,30,40,.07)'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = 'rgba(255,250,238,.22)';
+  } else {
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.fillStyle = 'rgba(255,248,230,.35)';
+  }
+  ctx.beginPath(); ctx.moveTo(W*.42,0); ctx.lineTo(W*.72,0); ctx.lineTo(W*.32,H); ctx.lineTo(W*.02,H); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(W*.80,0); ctx.lineTo(W*.90,0); ctx.lineTo(W*.50,H); ctx.lineTo(W*.40,H); ctx.fill();
+  ctx.restore();
+}
+
+function draw() {
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  if (posterCv) ctx.drawImage(posterCv, 0, 0, W, H);
+  else { ctx.fillStyle = state.wall; ctx.fillRect(0,0,W,H); }
+  if (!N) return;
+
+  ctx.strokeStyle = 'rgba(60,40,30,.35)'; ctx.lineWidth = Math.max(.6, sp*.05);
+  ctx.beginPath();
+  for (let i = 0; i < lens.length; i++) {
+    ctx.moveTo(AX[i], topY);
+    for (let j = 0, k = start[i]; j < lens[i]; j++, k++) ctx.lineTo(X[k], Y[k]);
+  }
+  ctx.stroke();
+
+  // draw row by row so lower beads overlap the shadows of the ones above
+  const s = spriteSize, h = s/2;
+  for (let j = 0; j < maxLen; j++) {
+    for (let i = 0; i < lens.length; i++) {
+      if (j >= lens[i]) continue;
+      const k = start[i]+j;
+      ctx.drawImage(sprites[CI[k]], X[k]-h, Y[k]-h, s, s);
+    }
+  }
+  drawHeader();
+  if (!startMode && state.sun) drawSun('over');
+  grainPat = grainPat || makeGrain();
+  ctx.fillStyle = grainPat; ctx.fillRect(0,0,W,H);
+}
+
+function loop() { step(); draw(); requestAnimationFrame(loop); }
+
+// ---------- setup ----------
+function resize() {
+  const r = cv.getBoundingClientRect();
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = r.width; H = r.height;
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+  rebuild();
+}
+
+function rebuild() {
+  if (!W) return;
+  if (startMode) { layoutStart(); renderPoster(); buildStartGrid(); }
+  else if (srcImg) { layoutEditor(); renderPoster(); buildGrid(); }
+  else return;
+  buildSim();
+}
+
+// ---------- start screen: white curtain with a bead-lettered message ----------
+let startMode = true;
+const FONT = {
+  T:['11111','00100','00100','00100','00100','00100','00100'],
+  A:['01110','10001','10001','11111','10001','10001','10001'],
+  P:['11110','10001','10001','11110','10000','10000','10000'],
+  H:['10001','10001','10001','11111','10001','10001','10001'],
+  E:['11111','10000','10000','11110','10000','10000','11111'],
+  R:['11110','10001','10001','11110','10100','10010','10001'],
+  O:['01110','10001','10001','10001','10001','10001','01110'],
+  S:['01111','10000','10000','01110','00001','00001','11110'],
+  B:['11110','10001','10001','11110','10001','10001','11110'],
+  M:['10001','11011','10101','10101','10001','10001','10001'],
+  U:['10001','10001','10001','10001','10001','10001','01110'],
+  'Đ':['01110','01001','01001','11101','01001','01001','01110'],
+};
+// Vietnamese diacritics: 3 rows above the 7-row base letter
+const ACCENT = {
+  'Ấ':['A',['00001','01010','10100']], 'Ầ':['A',['00010','01001','10100']],
+  'Ắ':['A',['00001','10110','01000']], 'Ể':['E',['00011','01001','10110']],
+};
+const glyph = ch => ACCENT[ch] ? [...ACCENT[ch][1], ...FONT[ACCENT[ch][0]]] : FONT[ch];
+const CAMERA = [
+  '...XXX.....',
+  'XXXXXXXXXXX',
+  'X...XXX...X',
+  'X..X...X..X',
+  'X..X...X..X',
+  'X...XXX...X',
+  'XXXXXXXXXXX',
+];
+function buildStartGrid() {
+  const lines = ['TAP HERE', 'TO START'];
+  const GW = 5, GAP = 1, SPACE = 3, GH = 7, LGAP = 3;
+  const lineW = s => [...s].reduce((w, ch, i) => w + (ch === ' ' ? SPACE : GW) + (i < s.length-1 ? GAP : 0), 0);
+  const cols = Math.max(...lines.map(lineW)) + 8;
+  const B = poster.CB, rows = Math.round(cols * Math.min(1.62, Math.max(1.12, B.h/B.w - 7.5/cols)));
+  const cells = new Uint16Array(cols*rows);
+  const plot = (x, y, c) => { if (x >= 0 && x < cols && y >= 0 && y < rows) cells[y*cols+x] = c; };
+  const MINI = ['.X.X.', 'XXXXX', '.XXX.', '..X..'];
+  const heartRow = yy => {
+    const n = Math.floor((cols - 2) / 7), x0 = Math.floor((cols - (n*7 - 2)) / 2);
+    for (let h = 0; h < n; h++) MINI.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === 'X') plot(x0 + h*7 + i, yy + j, h % 2 ? 3 : 1); }));
+  };
+  heartRow(2); heartRow(rows - 6);
+  let y = Math.floor((rows - (CAMERA.length + LGAP + lines.length*GH + (lines.length-1)*LGAP)) / 2);
+  const cx = Math.floor((cols - CAMERA[0].length) / 2);
+  CAMERA.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === 'X') plot(cx+i, y+j, 2); }));
+  y += CAMERA.length + LGAP;
+  for (const line of lines) {
+    let x = Math.floor((cols - lineW(line)) / 2);
+    for (const ch of line) {
+      if (ch === ' ') { x += SPACE + GAP; continue; }
+      glyph(ch).forEach((row, j, a) => [...row].forEach((b, i) => { if (b === '1') plot(x+i, y+j-(a.length-GH), 1); }));
+      x += GW + GAP;
+    }
+    y += GH + LGAP;
+  }
+  grid = { cols, rows, cells, pal:['#ffffff','#e3262f','#1fa35b','#f45d9a'], fringeIdx:3 };
+}
+
+// ---------- start screen poster (riso / retro-calendar look) ----------
+let poster = null, posterCv = null, grainPat = null;
+const RED = '#e3262f', GREEN = '#139a4c', PINK = '#f45d9a';
+const HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+function pxHeart(g, x, y, c, col) {
+  g.fillStyle = col;
+  HEART.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === 'X') g.fillRect(x + i*c, y + j*c, c + .4, c + .4); }));
+}
+function rng(seed) { return () => (seed = seed * 16807 % 2147483647) / 2147483647; }
+function fitFont(g, text, font, size, maxW) {
+  g.font = font(size);
+  const w = g.measureText(text).width;
+  if (w > maxW) { size *= maxW / w; g.font = font(size); }
+  return size;
+}
+function pill(g, cx, cy, h, text, fill, color) {
+  g.font = `600 ${h*.58}px "Be Vietnam Pro",sans-serif`;
+  const w = g.measureText(text).width + h*.9;
+  g.fillStyle = fill; g.beginPath(); g.roundRect(cx - w/2, cy - h/2, w, h, h/2); g.fill();
+  g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, cx, cy + h*.04);
+  return w;
+}
+function makeGrain() {
+  const c = document.createElement('canvas'); c.width = c.height = 180;
+  const g = c.getContext('2d'), id = g.createImageData(180, 180);
+  for (let i = 0; i < id.data.length; i += 4) {
+    const v = Math.random() < .5 ? 0 : 255;
+    id.data[i] = id.data[i+1] = id.data[i+2] = v; id.data[i+3] = Math.random() * 34;
+  }
+  g.putImageData(id, 0, 0);
+  return ctx.createPattern(c, 'repeat');
+}
+function layoutStart() {
+  const m = Math.min(W, H) * 0.045;
+  const ph = H - 2*m, pw = Math.min(W - 2*m, ph * 0.78);
+  const P = { x:(W - pw)/2, y:m, w:pw, h:ph };
+  // size header/footer from the poster's width so tall phone screens don't stretch them;
+  // any spare height is shared between header and footer instead of leaving gaps round the curtain
+  const u = Math.min(P.w, P.h * 0.78), hT = u * 0.33, hB = u * 0.08, pad = P.w * 0.07;
+  const spare = Math.max(0, P.h - hT - hB - (P.w - 2*pad) * 1.75);
+  const top = hT + spare/2, bot = hB + spare/2;
+  poster = { P, top, bot, hT, hB, CB:{ x:P.x + pad, y:P.y + top, w:P.w - 2*pad, h:P.h - top - bot } };
+}
+function layoutEditor() {
+  const m = Math.min(W, H) * 0.04;
+  const P = { x:m, y:m, w:W - 2*m, h:H - 2*m };
+  const top = Math.max(26, P.h * 0.07), bot = Math.max(22, P.h * 0.07), pad = P.w * 0.06;
+  poster = { P, top, bot, CB:{ x:P.x + pad, y:P.y + top, w:P.w - 2*pad, h:P.h - top - bot } };
+}
+const mixHex = (a, b, t) => {
+  const p = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
+  const A = p(a), B = p(b);
+  return `rgb(${A.map((v, i) => Math.round(v + (B[i]-v)*t)).join(',')})`;
+};
+function renderPoster() {
+  const { P, top, bot, CB } = poster;
+  posterCv = posterCv || document.createElement('canvas');
+  posterCv.width = cv.width; posterCv.height = cv.height;
+  const g = posterCv.getContext('2d');
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const r = rng(11), cxP = P.x + P.w/2;
+
+  // hot-pink backdrop with blurry heart silhouettes (drawn tiny, then upscaled = soft blur)
+  let gr = g.createLinearGradient(0, 0, W, H);
+  gr.addColorStop(0, '#ff93c6'); gr.addColorStop(1, '#ea5a9f');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const lw = Math.max(8, Math.round(W/14)), lh = Math.max(8, Math.round(H/14));
+  const lo = document.createElement('canvas'); lo.width = lw; lo.height = lh;
+  const lg = lo.getContext('2d');
+  for (let i = 0; i < 11; i++) {
+    const c = Math.min(lw, lh) * (.035 + r()*.05);
+    pxHeart(lg, r()*lw - 3.5*c, r()*lh - 3*c, c, r() < .55 ? 'rgba(214,20,52,.8)' : 'rgba(255,200,226,.85)');
+  }
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.filter = `blur(${Math.round(Math.min(W, H) * .055)}px)`;
+  g.drawImage(lo, 0, 0, W, H);
+  g.filter = 'none';
+
+  // poster paper (cyan on the home screen, the chosen colour in the editor)
+  g.save();
+  g.shadowColor = 'rgba(120,0,50,.35)'; g.shadowBlur = 22*DPR; g.shadowOffsetY = 8*DPR;
+  gr = g.createLinearGradient(0, P.y, 0, P.y + P.h);
+  if (startMode) { gr.addColorStop(0, '#c4f4ef'); gr.addColorStop(.4, '#68d6de'); gr.addColorStop(1, '#2fb9cc'); }
+  else { gr.addColorStop(0, mixHex(state.wall, '#ffffff', .55)); gr.addColorStop(.4, state.wall); gr.addColorStop(1, mixHex(state.wall, '#00303a', .18)); }
+  g.fillStyle = gr; g.beginPath(); g.roundRect(P.x, P.y, P.w, P.h, 24); g.fill();
+  g.restore();
+  // fold creases
+  const crease = (x, y, w, h, vertical) => {
+    const f = vertical ? g.createLinearGradient(x, 0, x + w, 0) : g.createLinearGradient(0, y, 0, y + h);
+    f.addColorStop(0, 'rgba(0,70,90,0)'); f.addColorStop(.48, 'rgba(0,70,90,.13)');
+    f.addColorStop(.52, 'rgba(255,255,255,.4)'); f.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = f; g.fillRect(x, y, w, h);
+  };
+  crease(cxP - 7, P.y, 14, P.h, true);
+  crease(P.x, P.y + P.h/2 - 7, P.w, 14, false);
+
+  if (!startMode) {
+    return;
+  }
+
+  const { hT, hB } = poster, yT = P.y + (top - hT)/2;
+  // top row: pills + pixel hearts
+  const ph = Math.max(hT*.15, 22), rowY = yT + Math.max(hT*.15, ph*.75);
+  pill(g, P.x + P.w*.15, rowY, ph, 'Số 01', GREEN, '#fff');
+  pill(g, P.x + P.w*.85, rowY, ph, '2026', GREEN, '#fff');
+  const hc = ph/7.5, hw = 7*hc, gapH = hc*2.2, nH = 5;
+  let hx = cxP - (nH*hw + (nH-1)*gapH)/2;
+  for (let i = 0; i < nH; i++, hx += hw + gapH) pxHeart(g, hx, rowY - 3*hc, hc, i % 2 ? PINK : RED);
+
+  const oy = yT + hT*.6, rx = P.w*.3, ry = hT*.3;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = RED;
+  fitFont(g, 'Rèm hạt', s => `600 ${s}px "Be Vietnam Pro",sans-serif`, ry*.82, rx*1.5);
+  g.fillText('Rèm hạt', cxP, oy + ry*.04);
+
+  // circled characters flanking the oval
+  const side = (P.w/2 - rx) / 2, cr = Math.min(side*.62, ry*.6);
+  [['Vui', cxP - rx - side*.9], ['Đẹp', cxP + rx + side*.9]].forEach(([ch, x]) => {
+    g.beginPath(); g.arc(x, oy, cr, 0, Math.PI*2); g.fillStyle = GREEN; g.fill();
+    g.lineWidth = cr*.1; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x, oy, cr*.82, 0, Math.PI*2); g.stroke();
+    g.fillStyle = '#fff';
+    fitFont(g, ch, s => `600 ${s}px "Be Vietnam Pro",sans-serif`, cr*.62, cr*1.2);
+    g.fillText(ch, x, oy + cr*.08);
+  });
+  // tiny vertical text, like the reference's "YOUNG / START"
+  g.font = `600 ${Math.max(7, hT*.055)}px "Be Vietnam Pro",sans-serif`; g.fillStyle = RED;
+  [['Kiểu', P.x + P.w*.03], ['Xưa', P.x + P.w*.97]].forEach(([t, x]) => {
+    [...t].forEach((ch, i) => g.fillText(ch, x, oy - ry*.6 + i*hT*.065));
+  });
+
+  // bottom: heart chain
+  const bY = CB.y + CB.h + (bot - hB)/2, cc = Math.max(1, hB*.07), cw = 7*cc + cc*2;
+  const n = Math.floor((P.w*.86) / cw);
+  for (let i = 0, x = cxP - n*cw/2 + cc; i < n; i++, x += cw) pxHeart(g, x, bY + (hB - 6*cc)/2, cc, i % 2 ? PINK : RED);
+  g.textAlign = 'center';
+  g.fillStyle = GREEN;
+}
+
+function burst(px, py, strength) {
+  const R = sp*5, R2 = R*R;
+  for (let k = 0; k < N; k++) {
+    const dx = X[k]-px, dy = Y[k]-py, d2 = dx*dx+dy*dy;
+    if (d2 >= R2) continue;
+    const d = Math.sqrt(d2) || 1e-3, w = 1 - d/R;
+    PX[k] -= dx/d * sp * strength * w;
+    PY[k] -= dy/d * sp * strength * w * 0.3;
+  }
+  clack(.25);
+}
+
+function onCurtain(x, y) {
+  return x > ox - sp && x < ox + grid.cols*sp + sp && y > topY - headerUnits*sp && y < topY + (maxLen+1)*sp;
+}
+
+function loadFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    srcImg = img;
+    if (startMode) {
+      startMode = false;
+      document.body.classList.remove('start');
+      $('hint').textContent = matchMedia('(pointer:coarse), (max-width:700px)').matches ? 'Run your finger through the curtain' : 'Move your mouse through the curtain · drop or paste a photo anywhere';
+      $('hint').style.opacity = 1;
+      resize();
+    } else rebuild();
+    setTimeout(shake, 50);
+  };
+  img.src = url;
+}
+
+// ---------- UI wiring ----------
+const bindRange = (id, out, fmt) => {
+  const el = $(id), o = $(out);
+  const upd = () => { state[id] = +el.value; o.textContent = fmt(el.value); };
+  upd(); el.addEventListener('input', () => { upd(); rebuild(); });
+};
+bindRange('cols', 'colsOut', v => v);
+bindRange('fringe', 'fringeOut', v => v == 0 ? 'none' : v + ' beads');
+
+for (const id of ['palette','style','header','fringeColor']) $(id).addEventListener('change', e => { state[id] = e.target.value; rebuild(); });
+$('gap').addEventListener('change', e => { state.gap = e.target.checked; rebuild(); });
+$('wall').addEventListener('input', e => { state.wall = e.target.value; if (!startMode && poster) renderPoster(); });
+$('sun').addEventListener('change', e => state.sun = e.target.checked);
+$('sound').addEventListener('change', e => { state.sound = e.target.checked; if (state.sound) clack(.15); });
+$('shake').addEventListener('click', shake);
+const download = (href, name) => { const a = document.createElement('a'); a.download = name; a.href = href; a.click(); };
+const isTouch = matchMedia('(pointer:coarse)').matches;
+async function saveBlob(blob, name) {
+  const file = new File([blob], name, { type: blob.type });
+  if (isTouch && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return true; }
+    catch (e) { if (e.name === 'AbortError') return true; if (e.name === 'NotAllowedError') return false; }
+  }
+  const url = URL.createObjectURL(blob);
+  download(url, name);
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return true;
+}
+let pendingVideo = null;
+const cropCv = document.createElement('canvas');
+function drawCrop() {
+  const { P } = poster;
+  const sx = Math.round(P.x*DPR), sy = Math.round(P.y*DPR), sw = Math.round(P.w*DPR), sh = Math.round(P.h*DPR);
+  if (cropCv.width !== sw || cropCv.height !== sh) { cropCv.width = sw; cropCv.height = sh; }
+  const g = cropCv.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, sh);
+  gr.addColorStop(0, mixHex(state.wall, '#ffffff', .55)); gr.addColorStop(.4, state.wall); gr.addColorStop(1, mixHex(state.wall, '#00303a', .18));
+  g.fillStyle = gr; g.fillRect(0, 0, sw, sh);
+  g.save(); g.beginPath(); g.roundRect(0, 0, sw, sh, 24*DPR); g.clip();
+  g.drawImage(cv, sx, sy, sw, sh, 0, 0, sw, sh);
+  g.restore();
+  return cropCv;
+}
+$('save').addEventListener('click', () => drawCrop().toBlob(b => saveBlob(b, 'rem-hat.jpg'), 'image/jpeg', 0.92));
+$('video').addEventListener('click', async () => {
+  const btn = $('video');
+  if (pendingVideo) {
+    const v = pendingVideo; pendingVideo = null; btn.textContent = 'Save video';
+    await saveBlob(v.blob, v.name); return;
+  }
+  if (!window.MediaRecorder || !cv.captureStream) { alert('Sorry, video recording isn’t supported in this browser.'); return; }
+  const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  drawCrop(); let recOn = true; const pump = () => { if (!recOn) return; drawCrop(); requestAnimationFrame(pump); }; pump();
+  const rec = new MediaRecorder(cropCv.captureStream(30), { mimeType: type, videoBitsPerSecond: 8e6 });
+  const chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    recOn = false;
+    const blob = new Blob(chunks, { type: rec.mimeType || 'video/webm' });
+    const name = 'rem-hat.' + (blob.type.includes('mp4') ? 'mp4' : 'webm');
+    btn.disabled = false;
+    // phones need a fresh tap before the share sheet can open
+    if (isTouch && navigator.canShare) { pendingVideo = { blob, name }; btn.textContent = 'Tap to save ↓'; }
+    else { btn.textContent = 'Save video'; saveBlob(blob, name); }
+  };
+  btn.disabled = true; btn.textContent = 'Recording…';
+  rec.start();
+  shake(); setTimeout(shake, 1600); setTimeout(shake, 3200);
+  setTimeout(() => rec.stop(), 5000);
+});
+$('uploadBtn').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => loadFile(e.target.files[0]));
+
+const setMouse = e => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; };
+const begin = e => { setMouse(e); mouse.lx = mouse.x; mouse.ly = mouse.y; mouse.active = true; };
+let tap = null;
+cv.addEventListener('pointerenter', begin);
+cv.addEventListener('pointerdown', e => { begin(e); tap = { x:mouse.x, y:mouse.y, t:performance.now() }; });
+cv.addEventListener('pointermove', e => {
+  if (!mouse.active) begin(e); else setMouse(e);
+  if (!startMode) $('hint').style.opacity = 0;
+});
+cv.addEventListener('pointerleave', () => mouse.active = false);
+cv.addEventListener('pointerup', e => {
+  setMouse(e);
+  const isTap = tap && Math.hypot(mouse.x-tap.x, mouse.y-tap.y) < 12 && performance.now()-tap.t < 600;
+  tap = null;
+  if (e.pointerType !== 'mouse') mouse.active = false;
+  if (startMode && isTap && onCurtain(mouse.x, mouse.y)) {
+    burst(mouse.x, mouse.y, 1.2);
+    $('file').value = '';
+    $('file').click();
+  }
+});
+
+let dragDepth = 0;
+addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
+addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging'); loadFile(e.dataTransfer.files[0]); });
+addEventListener('paste', e => { for (const it of e.clipboardData.items) if (it.type.startsWith('image/')) { loadFile(it.getAsFile()); break; } });
+addEventListener('resize', resize);
+
+resize();
+loop();
+if (document.fonts) Promise.all(['600 20px "Be Vietnam Pro"'].map(f => document.fonts.load(f, 'Rèm hạt')))
+  .then(() => rebuild()).catch(() => {});
+})();
+</script>
+</body>
+</html>

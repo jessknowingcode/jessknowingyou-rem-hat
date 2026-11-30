@@ -855,7 +855,17 @@ function drawCrop() {
   g.restore();
   return cropCv;
 }
-$('save').addEventListener('click', () => drawCrop().toBlob(b => saveBlob(b, 'rem-hat.jpg'), 'image/jpeg', 0.92));
+// photo export: draw the curtain hanging straight and still, then put the live swing back
+function drawStillCrop() {
+  const sx = X.slice(), sy = Y.slice();
+  for (let i = 0; i < lens.length; i++) for (let j = 0; j < lens[i]; j++) {
+    const k = start[i]+j; X[k] = AX[i]; Y[k] = topY + (j+.5)*sp;
+  }
+  draw(); drawCrop();
+  X.set(sx); Y.set(sy); draw();
+  return cropCv;
+}
+$('save').addEventListener('click', () => drawStillCrop().toBlob(b => saveBlob(b, 'rem-hat.jpg'), 'image/jpeg', 0.92));
 $('video').addEventListener('click', async () => {
   const btn = $('video');
   if (pendingVideo) {

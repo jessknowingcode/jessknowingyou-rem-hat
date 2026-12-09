@@ -84,7 +84,7 @@
       <option value="candy">Kẹo ngọt · Candy pop</option>
       <option value="tet">Ngày Tết · Lunar new year</option>
       <option value="neon">Đèn neon · Neon night</option>
-      <option value="original">Màu ảnh gốc · Original photo</option>
+      <option value="original" selected>Màu ảnh gốc · Original photo</option>
     </select>
 
     <label class="f">Bead style <span class="vi">· kiểu hạt</span></label>
@@ -157,7 +157,7 @@ const PALETTES = {
 };
 
 const state = {
-  cols:44, palette:'candy', style:'glossy', gap:true, header:'lace',
+  cols:44, palette:'original', style:'glossy', gap:true, header:'lace',
   fringe:4, fringeColor:'auto', wall:'#ffffff', sun:false, sound:false,
 };
 
@@ -827,19 +827,16 @@ $('sun').addEventListener('change', e => state.sun = e.target.checked);
 $('sound').addEventListener('change', e => { state.sound = e.target.checked; if (state.sound) clack(.15); });
 $('shake').addEventListener('click', shake);
 const download = (href, name) => { const a = document.createElement('a'); a.download = name; a.href = href; a.click(); };
-const isTouch = matchMedia('(pointer:coarse)').matches;
-async function saveBlob(blob, name) {
-  const file = new File([blob], name, { type: blob.type });
-  if (isTouch && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file] }); return true; }
-    catch (e) { if (e.name === 'AbortError') return true; if (e.name === 'NotAllowedError') return false; }
-  }
+// save straight to the device's downloads, no share sheet or second tap
+function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob);
   download(url, name);
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  return true;
 }
-let pendingVideo = null;
+function flash(btn, text, label) {
+  btn.textContent = text;
+  setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 1800);
+}
 const cropCv = document.createElement('canvas');
 function drawCrop() {
   const { P } = poster;
@@ -864,13 +861,12 @@ function drawStillCrop() {
   X.set(sx); Y.set(sy); draw();
   return cropCv;
 }
-$('save').addEventListener('click', () => drawStillCrop().toBlob(b => saveBlob(b, 'rem-hat.jpg'), 'image/jpeg', 0.92));
-$('video').addEventListener('click', async () => {
+$('save').addEventListener('click', () => {
+  const btn = $('save'); btn.disabled = true;
+  drawStillCrop().toBlob(b => { saveBlob(b, 'rem-hat.jpg'); flash(btn, 'Saved ✓', 'Save JPEG'); }, 'image/jpeg', 0.92);
+});
+$('video').addEventListener('click', () => {
   const btn = $('video');
-  if (pendingVideo) {
-    const v = pendingVideo; pendingVideo = null; btn.textContent = 'Save video';
-    await saveBlob(v.blob, v.name); return;
-  }
   if (!window.MediaRecorder || !cv.captureStream) { alert('Sorry, video recording isn’t supported in this browser.'); return; }
   const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
   drawCrop(); let recOn = true; const pump = () => { if (!recOn) return; drawCrop(); requestAnimationFrame(pump); }; pump();
@@ -881,10 +877,8 @@ $('video').addEventListener('click', async () => {
     recOn = false;
     const blob = new Blob(chunks, { type: rec.mimeType || 'video/webm' });
     const name = 'rem-hat.' + (blob.type.includes('mp4') ? 'mp4' : 'webm');
-    btn.disabled = false;
-    // phones need a fresh tap before the share sheet can open
-    if (isTouch && navigator.canShare) { pendingVideo = { blob, name }; btn.textContent = 'Tap to save ↓'; }
-    else { btn.textContent = 'Save video'; saveBlob(blob, name); }
+    saveBlob(blob, name);
+    flash(btn, 'Saved ✓', 'Save video');
   };
   btn.disabled = true; btn.textContent = 'Recording…';
   rec.start();

@@ -921,6 +921,7 @@ function loadFile(file) {
     img.muted = true; img.loop = true; img.playsInline = true;
     img.setAttribute('playsinline', ''); img.setAttribute('muted', '');
     img.addEventListener('loadeddata', ready);
+    img.addEventListener('error', () => { $('hint').textContent = "This browser can't play that video, try an .mp4"; $('hint').style.opacity = 1; });
     img.src = url; img.load();
     img.play().catch(() => {});
   } else {

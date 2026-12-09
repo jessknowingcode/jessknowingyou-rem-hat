@@ -809,9 +809,9 @@ function layoutStart() {
 function layoutEditor() {
   const m = Math.min(W, H) * 0.04;
   // mobile: the floating controls box covers the top of the canvas, so start the poster below it
-  const ti = matchMedia("(max-width:700px)").matches ? 198 : 0;
+  const ti = matchMedia("(max-width:700px)").matches ? 175 : 0; // Save-tab box bottom (152px) + 23px gap
   const vm = Math.max(m, 60); // breathing room above and below the poster
-  const P = { x:m, y:ti + (ti ? m : vm), w:W - 2*m, h:H - ti - (ti ? m : vm) - Math.max(m, 100) };
+  const P = { x:m, y:ti || vm, w:W - 2*m, h:H - (ti || vm) - Math.max(m, 100) };
   const top = Math.max(26, P.h * 0.07), bot = Math.max(22, P.h * 0.07), pad = P.w * 0.06;
   poster = { P, top, bot, CB:{ x:P.x + pad, y:P.y + top, w:P.w - 2*pad, h:P.h - top - bot } };
 }

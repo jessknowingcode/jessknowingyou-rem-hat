@@ -796,8 +796,9 @@ function makeGrain() {
 }
 function layoutStart() {
   const m = Math.min(W, H) * 0.045;
-  const ph = H - 2*m, pw = Math.min(W - 2*m, ph * 0.78);
-  const P = { x:(W - pw)/2, y:m, w:pw, h:ph };
+  const mt = Math.max(m, 60), mb = Math.max(m, 100);
+  const ph = H - mt - mb, pw = Math.min(W - 2*m, ph * 0.78);
+  const P = { x:(W - pw)/2, y:mt, w:pw, h:ph };
   // size header/footer from the poster's width so tall phone screens don't stretch them;
   // any spare height is shared between header and footer instead of leaving gaps round the curtain
   const u = Math.min(P.w, P.h * 0.78), hT = u * 0.33, hB = u * 0.08, pad = P.w * 0.07;
@@ -810,7 +811,7 @@ function layoutEditor() {
   // mobile: the floating controls box covers the top of the canvas, so start the poster below it
   const ti = matchMedia("(max-width:700px)").matches ? 198 : 0;
   const vm = Math.max(m, 60); // breathing room above and below the poster
-  const P = { x:m, y:ti + (ti ? m : vm), w:W - 2*m, h:H - ti - (ti ? m : vm) - vm };
+  const P = { x:m, y:ti + (ti ? m : vm), w:W - 2*m, h:H - ti - (ti ? m : vm) - Math.max(m, 100) };
   const top = Math.max(26, P.h * 0.07), bot = Math.max(22, P.h * 0.07), pad = P.w * 0.06;
   poster = { P, top, bot, CB:{ x:P.x + pad, y:P.y + top, w:P.w - 2*pad, h:P.h - top - bot } };
 }

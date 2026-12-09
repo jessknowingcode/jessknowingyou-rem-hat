@@ -114,8 +114,8 @@ body:not(.start) main { margin-top:0; }
   <section class="blk yel">
     <h1>Rèm hạt</h1>
     <div class="grp" data-g="photo">
-      <button class="btn pinkbtn" id="uploadBtn">Upload another photo</button>
-      <input type="file" id="file" accept="image/*" hidden>
+      <button class="btn pinkbtn" id="uploadBtn">Upload photo or video</button>
+      <input type="file" id="file" accept="image/*,video/*" hidden>
     </div>
   </section>
   <section class="blk pnk">
@@ -197,7 +197,7 @@ body:not(.start) main { margin-top:0; }
 
 <main id="stage">
   <canvas id="c"></canvas>
-  <div class="drop">Drop your photo · Thả ảnh vào đây</div>
+  <div class="drop">Drop a photo or video · Thả ảnh vào đây</div>
   <div class="hint" id="hint">Tap the curtain · or drop a photo anywhere</div>
 </main>
 
@@ -235,27 +235,74 @@ const cdist = (a,b) => { const rm=(a[0]+b[0])/2, dr=a[0]-b[0], dg=a[1]-b[1], db=
   return (2+rm/256)*dr*dr + 4*dg*dg + (2+(255-rm)/256)*db*db; };
 
 // ---------- image -> bead grid ----------
+const isVid = () => srcImg instanceof HTMLVideoElement;
+// a video's colours change every frame, so "original" uses a fixed 6×6×6 colour cube instead of per-photo colours
+const CUBE = []; for (let r = 0; r < 6; r++) for (let g = 0; g < 6; g++) for (let b = 0; b < 6; b++) CUBE.push(rgbToHex(r*51, g*51, b*51));
+let midCv, offCv, offG;
+function samplePixels(cols, rows) {
+  // two-step downscale for nicer colour averaging
+  midCv = midCv || document.createElement('canvas');
+  offCv = offCv || document.createElement('canvas');
+  if (midCv.width !== cols*4 || midCv.height !== rows*4) { midCv.width = cols*4; midCv.height = rows*4; }
+  if (offCv.width !== cols || offCv.height !== rows) { offCv.width = cols; offCv.height = rows; offG = null; }
+  const mg = midCv.getContext('2d');
+  mg.fillStyle = '#fff'; mg.fillRect(0,0,midCv.width,midCv.height);
+  mg.imageSmoothingQuality = 'high';
+  mg.drawImage(srcImg, 0, 0, midCv.width, midCv.height);
+  offG = offG || offCv.getContext('2d', { willReadFrequently:true });
+  offG.imageSmoothingQuality = 'high';
+  offG.drawImage(midCv, 0, 0, cols, rows);
+  return offG.getImageData(0,0,cols,rows).data;
+}
+let nearCache = new Map();
+function mapCells(data, cells, pal) {
+  const n = cells.length;
+  if (isVid() && state.palette === 'original') {
+    for (let i = 0; i < n; i++) cells[i] = Math.round(data[i*4]/51)*36 + Math.round(data[i*4+1]/51)*6 + Math.round(data[i*4+2]/51);
+    return;
+  }
+  const prgb = pal.map(hexToRgb);
+  for (let i = 0; i < n; i++) {
+    const key = (data[i*4]>>3)<<10 | (data[i*4+1]>>3)<<5 | data[i*4+2]>>3;
+    let best = nearCache.get(key);
+    if (best === undefined) {
+      const c = [data[i*4], data[i*4+1], data[i*4+2]]; let bd = Infinity;
+      for (let k = 0; k < prgb.length; k++) { const d = cdist(c, prgb[k]); if (d < bd) { bd = d; best = k; } }
+      nearCache.set(key, best);
+    }
+    cells[i] = best;
+  }
+}
+const autoFringe = (cells, cols, rows) => {
+  const count = new Map();
+  for (let i = 0; i < cols; i++) { const k = cells[(rows-1)*cols+i]; count.set(k, (count.get(k)||0)+1); }
+  return [...count.entries()].sort((a,b) => b[1]-a[1])[0][0];
+};
+// video: recolour the existing beads from the current frame (physics keeps running)
+let lastVidT = -1, lastVidAt = 0;
+function updateVideoFrame(now) {
+  if (startMode || !isVid() || !grid || !N || srcImg.readyState < 2) return;
+  if (srcImg.currentTime === lastVidT || now - lastVidAt < 60) return;
+  lastVidT = srcImg.currentTime; lastVidAt = now;
+  const { cols, rows, cells, pal } = grid;
+  mapCells(samplePixels(cols, rows), cells, pal);
+  const fi = state.fringeColor === 'auto' ? autoFringe(cells, cols, rows) : grid.fringeIdx;
+  for (let i = 0; i < cols; i++) for (let j = 0, k = start[i]; j < lens[i]; j++, k++) CI[k] = j < rows ? cells[j*cols+i] : fi;
+}
+
 function buildGrid() {
-  const iw = srcImg.width, ih = srcImg.height;
+  const iw = isVid() ? srcImg.videoWidth : srcImg.width, ih = isVid() ? srcImg.videoHeight : srcImg.height;
   const cols = state.cols;
   const rows = Math.max(4, Math.min(160, Math.round(cols * ih / iw)));
-  // two-step downscale for nicer colour averaging
-  const mid = document.createElement('canvas');
-  mid.width = cols*4; mid.height = rows*4;
-  const mg = mid.getContext('2d');
-  mg.fillStyle = '#fff'; mg.fillRect(0,0,mid.width,mid.height);
-  mg.imageSmoothingQuality = 'high';
-  mg.drawImage(srcImg, 0, 0, mid.width, mid.height);
-  const off = document.createElement('canvas');
-  off.width = cols; off.height = rows;
-  const g = off.getContext('2d', { willReadFrequently:true });
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(mid, 0, 0, cols, rows);
-  const data = g.getImageData(0,0,cols,rows).data;
+  const data = samplePixels(cols, rows);
 
   const cells = new Uint16Array(cols*rows);
   let pal;
-  if (state.palette === 'original') {
+  nearCache = new Map();
+  if (isVid()) {
+    pal = state.palette === 'original' ? CUBE.slice() : PALETTES[state.palette].slice();
+    mapCells(data, cells, pal);
+  } else if (state.palette === 'original') {
     pal = []; const map = new Map();
     const q = v => Math.min(255, Math.round(v/51)*51);
     for (let i = 0; i < cols*rows; i++) {
@@ -276,9 +323,7 @@ function buildGrid() {
 
   let fringeIdx;
   if (state.fringeColor === 'auto') {
-    const count = new Map();
-    for (let i = 0; i < cols; i++) { const k = cells[(rows-1)*cols+i]; count.set(k, (count.get(k)||0)+1); }
-    fringeIdx = [...count.entries()].sort((a,b) => b[1]-a[1])[0][0];
+    fringeIdx = autoFringe(cells, cols, rows);
   } else {
     fringeIdx = pal.indexOf(state.fringeColor);
     if (fringeIdx < 0) { fringeIdx = pal.length; pal.push(state.fringeColor); }
@@ -567,7 +612,7 @@ function draw() {
   ctx.fillStyle = grainPat; ctx.fillRect(0,0,W,H);
 }
 
-function loop() { step(); draw(); requestAnimationFrame(loop); }
+function loop(now) { updateVideoFrame(now || 0); step(); draw(); requestAnimationFrame(loop); }
 
 // ---------- setup ----------
 function resize() {
@@ -853,22 +898,38 @@ function onCurtain(x, y) {
 }
 
 function loadFile(file) {
-  if (!file || !file.type.startsWith('image/')) return;
+  const video = file && (file.type.startsWith('video/') || /\.(mov|mp4|m4v|webm)$/i.test(file.name));
+  if (!file || !(video || file.type.startsWith('image/'))) return;
   const url = URL.createObjectURL(file);
-  const img = new Image();
-  img.onload = () => {
-    srcImg = img;
+  const img = video ? document.createElement('video') : new Image();
+  let done = false;
+  const ready = () => {
+    if (done) return; done = true;
+    if (isVid()) { srcImg.pause(); URL.revokeObjectURL(srcImg.src); }
+    srcImg = img; lastVidT = -1;
     if (startMode) {
       startMode = false;
       document.body.classList.remove('start');
-      $('hint').textContent = matchMedia('(pointer:coarse), (max-width:700px)').matches ? 'Run your finger through the curtain' : 'Move your mouse through the curtain · drop or paste a photo anywhere';
+      $('hint').textContent = matchMedia('(pointer:coarse), (max-width:700px)').matches ? 'Run your finger through the curtain' : 'Move your mouse through the curtain · drop a photo or video anywhere';
       $('hint').style.opacity = 1;
       resize();
     } else rebuild();
     setTimeout(shake, 50);
   };
-  img.src = url;
+  if (video) {
+    // muted + inline so phones will autoplay it; the curtain is the only thing shown
+    img.muted = true; img.loop = true; img.playsInline = true;
+    img.setAttribute('playsinline', ''); img.setAttribute('muted', '');
+    img.addEventListener('loadeddata', ready);
+    img.src = url; img.load();
+    img.play().catch(() => {});
+  } else {
+    img.onload = ready;
+    img.src = url;
+  }
 }
+// if the browser blocked autoplay, the next tap starts the video
+addEventListener('pointerdown', () => { if (isVid() && srcImg.paused) srcImg.play().catch(() => {}); });
 
 // ---------- UI wiring ----------
 const bindRange = (id, out, fmt) => {
@@ -1050,7 +1111,7 @@ addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.b
 addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging'); loadFile(e.dataTransfer.files[0]); });
-addEventListener('paste', e => { for (const it of e.clipboardData.items) if (it.type.startsWith('image/')) { loadFile(it.getAsFile()); break; } });
+addEventListener('paste', e => { for (const it of e.clipboardData.items) if (/^(image|video)\//.test(it.type)) { loadFile(it.getAsFile()); break; } });
 addEventListener('resize', resize);
 
 resize();

@@ -45,11 +45,15 @@
   .btn:disabled { opacity:.75; cursor:default; }
   .btns .btn { padding:0 4px; white-space:nowrap; }
   .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  input[type=color] { -webkit-appearance:none; appearance:none; width:28px; height:28px; flex:none; border:2px solid #ffd3e8; border-radius:50%; padding:0; background:none; cursor:pointer; }
+  input[type=color] { -webkit-appearance:none; appearance:none; width:28px; height:28px; flex:none; border:1.5px solid #111; border-radius:50%; padding:0; background:none; cursor:pointer; }
   input[type=color]::-webkit-color-swatch-wrapper { padding:0; }
   input[type=color]::-webkit-color-swatch { border:0; border-radius:50%; }
   input[type=color]::-moz-color-swatch { border:0; border-radius:50%; }
   .stats { text-align:center; font-size:14px; color:var(--br); line-height:1.5; }
+.pills { display:none; }
+.grp { display:contents; }
+.grp > * { margin:0 !important; }
+.grp + .grp > label.f:first-child { margin-top:8px !important; }
   main { flex:1; position:relative; }
   canvas { display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
   .drop { position:absolute; inset:14px; border:3px dashed var(--red); border-radius:24px; text-align:center; background:rgba(255,240,248,.75); display:none; align-items:center; justify-content:center; font-size:14px; font-weight:600; color:var(--red); pointer-events:none; }
@@ -63,77 +67,130 @@
     body { flex-direction:column; overflow:auto; }
     aside { width:auto; margin:0 14px 16px; overflow:visible; }
     main { order:-1; height:72vh; flex:none; }
+body:not(.start) { height:100vh; height:100dvh; overflow:hidden; }
+body:not(.start) main { order:0; flex:1; height:auto; min-height:0; }
+aside { order:-1; margin:10px 10px 0; padding:24px; overflow:hidden; min-width:0; max-width:calc(100vw - 20px); box-sizing:border-box; }
+aside > *, .panel, .blk, .pills { min-width:0; max-width:100%; box-sizing:border-box; }
+body:not(.start) { overflow-x:hidden; }
+.grp[data-g=save].on { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+.grp[data-g=save] .btns, .grp[data-g=save] .blk { display:contents; }
+.grp[data-g=save] .btn { padding:0 4px; white-space:nowrap; min-width:0; }
+.grp[data-g=save] .stats { display:none; }
+.grp > label.f:not(:has(output)) { display:none; }
+.grp[data-g=fringe].on { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:8px 12px; }
+.grp[data-g=fringe] select { min-width:0; width:100%; padding:0 30px 0 12px; text-align:left; text-align-last:left; text-overflow:ellipsis; background-position:right 12px center; }
+.grp[data-g=fringe] > label.f { grid-column:1 / -1; }
+aside h1 { display:none; }
+.pills { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -24px 16px; max-width:none !important; padding:0 24px; scroll-padding:0 24px; touch-action:pan-x; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; }
+.pills::after { content:""; flex:none; width:18px; }
+.panel { touch-action:pan-y; }
+.pills::-webkit-scrollbar { display:none; }
+.pill { flex:none; height:34px; padding:0 14px; border-radius:999px; border:0; box-shadow:inset 0 0 0 1.5px #111; background:#fff; color:#111; font:inherit; font-size:13px; cursor:pointer; }
+.pill.on { background:#111; color:#fff; }
+.panel { gap:0; }
+body:not(.start) aside { position:absolute; top:10px; left:10px; right:10px; margin:0; z-index:5; transition:height .2s; }
+body:not(.start) main { margin-top:0; }
+.blk { gap:0; padding:0; }
+.grp { display:none; }
+.grp.on { display:flex; flex-direction:column; gap:8px; }
+.grp > label.f:first-child { margin-top:0 !important; }
     .hint { white-space:normal; text-align:center; width:max-content; line-height:1.3; }
   }
 </style>
 </head>
 <body class="start">
 <aside>
+ <nav class="pills" id="pills">
+  <button class="pill on" data-g="save">Save</button>
+  <button class="pill" data-g="strands">Strands</button>
+  <button class="pill" data-g="colours">Colours</button>
+  <button class="pill" data-g="style">Bead style</button>
+  <button class="pill" data-g="top">Top</button>
+  <button class="pill" data-g="fringe">Fringe</button>
+  <button class="pill" data-g="poster">Poster</button>
+  <button class="pill" data-g="photo">Photo</button>
+ </nav>
  <div class="panel">
   <section class="blk yel">
     <h1>Rèm hạt</h1>
-    <button class="btn pinkbtn" id="uploadBtn">Upload another photo</button>
-    <input type="file" id="file" accept="image/*" hidden>
+    <div class="grp" data-g="photo">
+      <button class="btn pinkbtn" id="uploadBtn">Upload another photo</button>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
   </section>
   <section class="blk pnk">
-    <label class="f">Strands <span class="vi">· sợi</span> <output id="colsOut"></output></label>
-    <input type="range" id="cols" min="16" max="90" value="44">
+    <div class="grp" data-g="strands">
+      <label class="f">Strands <span class="vi">· sợi</span> <output id="colsOut"></output></label>
+      <input type="range" id="cols" min="16" max="90" value="44">
+    </div>
 
-    <label class="f">Bead colours <span class="vi">· màu hạt</span></label>
-    <select id="palette">
-      <option value="candy">Kẹo ngọt · Candy pop</option>
-      <option value="tet">Ngày Tết · Lunar new year</option>
-      <option value="neon">Đèn neon · Neon night</option>
-      <option value="original" selected>Màu ảnh gốc · Original photo</option>
-    </select>
+    <div class="grp" data-g="colours">
+      <label class="f">Bead colours <span class="vi">· màu hạt</span></label>
+      <select id="palette">
+        <option value="candy">Kẹo ngọt · Candy pop</option>
+        <option value="tet">Ngày Tết · Lunar new year</option>
+        <option value="neon">Đèn neon · Neon night</option>
+        <option value="original" selected>Màu ảnh gốc · Original photo</option>
+      </select>
+    </div>
 
-    <label class="f">Bead style <span class="vi">· kiểu hạt</span></label>
-    <select id="style">
-      <option value="glossy">Glossy plastic</option>
-      <option value="pearl">Pearl</option>
-      <option value="crystal">Crystal</option>
-      <option value="cube">Pony bead</option>
-    </select>
-    <label class="chk"><input type="checkbox" id="gap" checked> Small gaps between beads</label>
+    <div class="grp" data-g="style">
+      <label class="f">Bead style <span class="vi">· kiểu hạt</span></label>
+      <select id="style">
+        <option value="glossy">Glossy plastic</option>
+        <option value="pearl">Pearl</option>
+        <option value="crystal">Crystal</option>
+        <option value="cube">Pony bead</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="gap" checked> Small gaps between beads</label>
+    </div>
   </section>
   <section class="blk yel">
-    <label class="f">Top <span class="vi">· đầu rèm</span></label>
-    <select id="header">
-      <option value="lace">Lace ruffle &amp; bows</option>
-      <option value="rail">White plastic rail</option>
-      <option value="wood">Wooden rod</option>
-      <option value="none">None</option>
-    </select>
+    <div class="grp" data-g="top">
+      <label class="f">Top <span class="vi">· đầu rèm</span></label>
+      <select id="header">
+        <option value="lace">Lace ruffle &amp; bows</option>
+        <option value="rail">White plastic rail</option>
+        <option value="wood">Wooden rod</option>
+        <option value="none">None</option>
+      </select>
+    </div>
 
-    <label class="f">Fringe <span class="vi">· tua</span> <output id="fringeOut"></output></label>
-    <input type="range" id="fringe" min="0" max="12" value="4">
-    <select id="fringeColor">
-      <option value="auto">Tự động · Auto</option>
-      <option value="#ffffff">Trắng · White</option>
-      <option value="#ffd93b">Vàng · Yellow</option>
-      <option value="#d81e2c">Đỏ · Red</option>
-      <option value="#f4a6b8">Hồng · Pink</option>
-      <option value="#2e9e4f">Xanh lá · Green</option>
-      <option value="#3d7fd6">Xanh dương · Blue</option>
-      <option value="#222222">Đen · Black</option>
-    </select>
+    <div class="grp" data-g="fringe">
+      <label class="f">Fringe <span class="vi">· tua</span> <output id="fringeOut"></output></label>
+      <input type="range" id="fringe" min="0" max="12" value="4">
+      <select id="fringeColor">
+        <option value="auto">Tự động · Auto</option>
+        <option value="#ffffff">Trắng · White</option>
+        <option value="#ffd93b">Vàng · Yellow</option>
+        <option value="#d81e2c">Đỏ · Red</option>
+        <option value="#f4a6b8">Hồng · Pink</option>
+        <option value="#2e9e4f">Xanh lá · Green</option>
+        <option value="#3d7fd6">Xanh dương · Blue</option>
+        <option value="#222222">Đen · Black</option>
+      </select>
+    </div>
 
-    <label class="f">Poster <span class="vi">· giấy</span></label>
-    <div class="row" style="justify-content:flex-start;padding-left:4px;gap:12px">
-      <input type="color" id="wall" value="#ffffff">
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <label class="chk"><input type="checkbox" id="sun"> Sunlight</label>
-        <label class="chk"><input type="checkbox" id="sound"> Bead clack sounds</label>
+    <div class="grp" data-g="poster">
+      <label class="f">Poster <span class="vi">· giấy</span></label>
+      <div class="row" style="justify-content:flex-start;padding-left:4px;gap:12px">
+        <label class="chk pcol" style="gap:10px"><input type="color" id="wall" value="#ffffff"> Poster colour</label>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label class="chk"><input type="checkbox" id="sun"> Sunlight</label>
+          <label class="chk"><input type="checkbox" id="sound"> Bead clack sounds</label>
+        </div>
       </div>
     </div>
   </section>
   <section class="blk pnk">
-    <button class="btn green" id="shake">Shake <span class="vi">· lắc</span></button>
-    <div class="btns">
-      <button class="btn alt" id="save">Save JPEG</button>
-      <button class="btn alt" id="video">Save video</button>
+    <div class="grp on" data-g="save">
+      <button class="btn green" id="shake">Shake <span class="vi">· lắc</span></button>
+      <div class="btns">
+        <button class="btn alt" id="save">Save JPEG</button>
+        <button class="btn alt" id="video">Save video</button>
+      </div>
+      <div class="stats" id="stats"></div>
     </div>
-    <div class="stats" id="stats"></div>
   </section>
  </div>
 </aside>
@@ -705,7 +762,9 @@ function layoutStart() {
 }
 function layoutEditor() {
   const m = Math.min(W, H) * 0.04;
-  const P = { x:m, y:m, w:W - 2*m, h:H - 2*m };
+  // mobile: the floating controls box covers the top of the canvas, so start the poster below it
+  const ti = matchMedia("(max-width:700px)").matches ? 198 : 0;
+  const P = { x:m, y:ti + m, w:W - 2*m, h:H - ti - 2*m };
   const top = Math.max(26, P.h * 0.07), bot = Math.max(22, P.h * 0.07), pad = P.w * 0.06;
   poster = { P, top, bot, CB:{ x:P.x + pad, y:P.y + top, w:P.w - 2*pad, h:P.h - top - bot } };
 }
@@ -827,11 +886,32 @@ $('sun').addEventListener('change', e => state.sun = e.target.checked);
 $('sound').addEventListener('change', e => { state.sound = e.target.checked; if (state.sound) clack(.15); });
 $('shake').addEventListener('click', shake);
 const download = (href, name) => { const a = document.createElement('a'); a.download = name; a.href = href; a.click(); };
-// save straight to the device's downloads, no share sheet or second tap
+// desktop: "Save as" dialog where supported; iPhone: share sheet (Save Image / Save Video → Photos);
+// Android: plain download, which shows up in the Photos/Gallery "Download" album
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isMobile = isIOS || /Android|Mobi/i.test(navigator.userAgent);
 function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob);
   download(url, name);
   setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+// ask desktop users where to save; must be called straight from the click
+async function pickSaveFile(name, mime, ext) {
+  if (isMobile || !window.showSaveFilePicker) return undefined;
+  try { return await showSaveFilePicker({ suggestedName: name, types: [{ description: ext.toUpperCase(), accept: { [mime]: ['.' + ext] } }] }); }
+  catch (e) { return e.name === 'AbortError' ? null : undefined; }
+}
+async function writeFile(handle, blob) { const w = await handle.createWritable(); await w.write(blob); await w.close(); }
+async function shareToPhotos(blob, name) {
+  const file = new File([blob], name, { type: blob.type });
+  if (!(navigator.canShare && navigator.canShare({ files: [file] }))) return 'unsupported';
+  try { await navigator.share({ files: [file] }); return 'ok'; }
+  catch (e) { return e.name === 'AbortError' ? 'cancel' : 'blocked'; }
+}
+function dataURLBlob(url) {
+  const [head, b64] = url.split(','), bin = atob(b64), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return new Blob([u], { type: head.slice(5, head.indexOf(';')) });
 }
 function flash(btn, text, label) {
   btn.textContent = text;
@@ -861,22 +941,51 @@ function drawStillCrop() {
   X.set(sx); Y.set(sy); draw();
   return cropCv;
 }
-$('save').addEventListener('click', () => {
-  const btn = $('save'); btn.disabled = true;
-  drawStillCrop().toBlob(b => { saveBlob(b, 'rem-hat.jpg'); flash(btn, 'Saved ✓', 'Save JPEG'); }, 'image/jpeg', 0.92);
+$('save').addEventListener('click', async () => {
+  const btn = $('save');
+  // build the JPEG synchronously so the share sheet still counts as part of the tap
+  const blob = dataURLBlob(drawStillCrop().toDataURL('image/jpeg', 0.92)), name = 'rem-hat.jpg';
+  btn.disabled = true;
+  if (isIOS) {
+    const r = await shareToPhotos(blob, name);
+    if (r === 'unsupported' || r === 'blocked') saveBlob(blob, name);
+    return flash(btn, r === 'cancel' ? 'Save JPEG' : 'Saved ✓', 'Save JPEG');
+  }
+  const h = await pickSaveFile(name, 'image/jpeg', 'jpg');
+  if (h === null) return flash(btn, 'Save JPEG', 'Save JPEG');
+  if (h) await writeFile(h, blob); else saveBlob(blob, name);
+  flash(btn, 'Saved ✓', 'Save JPEG');
 });
-$('video').addEventListener('click', () => {
+let pendingVideo = null;
+$('video').addEventListener('click', async () => {
   const btn = $('video');
+  // iPhone only: the share sheet needs a fresh tap after a 5 s recording
+  if (pendingVideo) {
+    const v = pendingVideo; pendingVideo = null;
+    const r = await shareToPhotos(v.blob, v.name);
+    if (r === 'unsupported' || r === 'blocked') saveBlob(v.blob, v.name);
+    return flash(btn, r === 'cancel' ? 'Save video' : 'Saved ✓', 'Save video');
+  }
   if (!window.MediaRecorder || !cv.captureStream) { alert('Sorry, video recording isn’t supported in this browser.'); return; }
   const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const ext = type.includes('mp4') || !type ? 'mp4' : 'webm';
+  const handle = await pickSaveFile('rem-hat.' + ext, ext === 'mp4' ? 'video/mp4' : 'video/webm', ext);
+  if (handle === null) return;
   drawCrop(); let recOn = true; const pump = () => { if (!recOn) return; drawCrop(); requestAnimationFrame(pump); }; pump();
   const rec = new MediaRecorder(cropCv.captureStream(30), { mimeType: type, videoBitsPerSecond: 8e6 });
   const chunks = [];
   rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-  rec.onstop = () => {
+  rec.onstop = async () => {
     recOn = false;
     const blob = new Blob(chunks, { type: rec.mimeType || 'video/webm' });
     const name = 'rem-hat.' + (blob.type.includes('mp4') ? 'mp4' : 'webm');
+    if (handle) { await writeFile(handle, blob); return flash(btn, 'Saved ✓', 'Save video'); }
+    if (isIOS) {
+      const r = await shareToPhotos(blob, name);
+      if (r === 'blocked') { pendingVideo = { blob, name }; btn.disabled = false; btn.textContent = 'Save to Photos ↓'; return; }
+      if (r === 'unsupported') saveBlob(blob, name);
+      return flash(btn, r === 'cancel' ? 'Save video' : 'Saved ✓', 'Save video');
+    }
     saveBlob(blob, name);
     flash(btn, 'Saved ✓', 'Save video');
   };
@@ -885,6 +994,32 @@ $('video').addEventListener('click', () => {
   shake(); setTimeout(shake, 1600); setTimeout(shake, 3200);
   setTimeout(() => rec.stop(), 5000);
 });
+// mobile: pill nav shows one group of controls at a time
+const pillEls = [...document.querySelectorAll(".pill")];
+const showGroup = p => {
+  for (const el of document.querySelectorAll(".pill, .grp")) el.classList.toggle("on", el.dataset.g === p.dataset.g);
+  const nav = $("pills");
+  nav.scrollTo({ left: p.offsetLeft - (nav.clientWidth - p.offsetWidth) / 2, behavior: "smooth" });
+};
+$("pills").addEventListener("click", e => { const p = e.target.closest(".pill"); if (p) showGroup(p); });
+// swipe left/right on the controls to move between pills (not while dragging a slider)
+{
+  let sx = 0, sy = 0, track = false;
+  const panel = document.querySelector(".panel");
+  panel.addEventListener("touchstart", e => {
+    track = !e.target.closest('input[type=range], select');
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, { passive: true });
+  panel.addEventListener("touchend", e => {
+    if (!track) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const i = pillEls.findIndex(p => p.classList.contains("on"));
+    const next = pillEls[Math.min(pillEls.length - 1, Math.max(0, i + (dx < 0 ? 1 : -1)))];
+    if (next !== pillEls[i]) showGroup(next);
+  }, { passive: true });
+}
+new ResizeObserver(() => { const r = cv.getBoundingClientRect(); if (Math.abs(r.width - W) > 1 || Math.abs(r.height - H) > 1) resize(); }).observe(cv);
 $('uploadBtn').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', e => loadFile(e.target.files[0]));
 

@@ -177,7 +177,6 @@ body:not(.start) main { margin-top:0; }
         <label class="chk pcol" style="gap:10px"><input type="color" id="wall" value="#ffffff"> Poster colour</label>
         <div style="display:flex;flex-direction:column;gap:8px">
           <label class="chk"><input type="checkbox" id="sun"> Sunlight</label>
-          <label class="chk"><input type="checkbox" id="sound"> Bead clack sounds</label>
         </div>
       </div>
     </div>
@@ -215,7 +214,7 @@ const PALETTES = {
 
 const state = {
   cols:44, palette:'original', style:'glossy', gap:true, header:'lace',
-  fringe:4, fringeColor:'auto', wall:'#ffffff', sun:false, sound:false,
+  fringe:4, fringeColor:'auto', wall:'#ffffff', sun:false,
 };
 
 let W = 0, H = 0, DPR = 1;
@@ -483,14 +482,24 @@ function shake() {
 
 // ---------- sound ----------
 let actx = null, noise = null, lastClack = 0;
+function initAudio() {
+  if (actx) return;
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  noise = actx.createBuffer(1, actx.sampleRate*0.06, actx.sampleRate);
+  const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length, 4);
+}
+// browsers only allow sound after a tap/click/key, so unlock it on the first one
+function unlockAudio() {
+  initAudio();
+  if (actx.state !== 'running') actx.resume();
+  // iOS also wants a sound started inside the gesture
+  const s = actx.createBufferSource(); s.buffer = actx.createBuffer(1, 1, 22050); s.connect(actx.destination); s.start(0);
+}
+['pointerdown', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, unlockAudio, { capture:true, passive:true }));
 function clack(vol) {
-  if (!state.sound) return;
   const now = performance.now(); if (now - lastClack < 28) return; lastClack = now;
-  if (!actx) {
-    actx = new AudioContext();
-    noise = actx.createBuffer(1, actx.sampleRate*0.06, actx.sampleRate);
-    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length, 4);
-  }
+  initAudio();
+  if (actx.state !== 'running') return;
   const t = actx.currentTime;
   const src = actx.createBufferSource(); src.buffer = noise;
   const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2200 + Math.random()*3500; f.Q.value = 6;
@@ -947,7 +956,6 @@ for (const id of ['palette','style','header','fringeColor']) $(id).addEventListe
 $('gap').addEventListener('change', e => { state.gap = e.target.checked; rebuild(); });
 $('wall').addEventListener('input', e => { state.wall = e.target.value; if (!startMode && poster) renderPoster(); });
 $('sun').addEventListener('change', e => state.sun = e.target.checked);
-$('sound').addEventListener('change', e => { state.sound = e.target.checked; if (state.sound) clack(.15); });
 $('shake').addEventListener('click', shake);
 const download = (href, name) => { const a = document.createElement('a'); a.download = name; a.href = href; a.click(); };
 // desktop: "Save as" dialog where supported; iPhone: share sheet (Save Image / Save Video → Photos);

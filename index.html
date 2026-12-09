@@ -13,7 +13,7 @@
   html,body { height:100%; }
   body { margin:0; font-size:14px; font-weight:600; display:flex; font-family:"Be Vietnam Pro",sans-serif; color:var(--ink); overflow:hidden;
     background:var(--grain), radial-gradient(circle at 15% 20%, rgba(214,20,52,.35), transparent 30%), radial-gradient(circle at 80% 85%, rgba(214,20,52,.3), transparent 28%), linear-gradient(135deg,#ff93c6,#ea5a9f); }
-  aside { --y:#ffe500; --p:#ec4f9e; --g:#7cc845; --br:#6d3b2e; --rd:#e8322b;
+  aside { --y:#ffe500; --p:#ec4f9e; --g:#7cc845; --br:#111; --rd:#e8322b;
     width:350px; flex:none; margin:16px 0 16px 16px; padding:16px 0; overflow-y:auto; scrollbar-width:none; position:relative;
     background:#fff; }
   aside { border-radius:24px; }
@@ -26,22 +26,22 @@
   label.f { display:block; font-size:14px; font-weight:600; margin:0; color:var(--br); }
   label.f:not(.chk) { display:flex; align-items:center; justify-content:flex-start; gap:6px; text-align:left; padding-left:4px; }
   label.f .vi { color:#d81b72; font-weight:600; }
-  label.f output { background:#ffeef6; color:#d81b72; border-radius:24px; padding:1px 10px; font-weight:600; }
+  label.f output { background:none; color:#d81b72; border-radius:24px; padding:1px 10px; font-weight:600; }
   .btn .vi { font-weight:600; }
   select, input[type=range] { width:100%; }
   select, .btn { -webkit-appearance:none; appearance:none; display:flex; align-items:center; justify-content:center; width:100%; height:44px; padding:0 32px; border:0; border-radius:24px; box-shadow:none; font:inherit; font-size:14px; line-height:normal; text-align:center; text-align-last:center; cursor:pointer; }
-  select { background:#ffeef6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236d3b2e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center; color:var(--br); }
-  input[type=range] { accent-color:var(--br); }
+  select { box-shadow:inset 0 0 0 1.5px #111 !important; background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center; color:var(--br); }
+  input[type=range] { accent-color:#111; }
   .row { display:flex; gap:16px; align-items:center; justify-content:center; }
   .chk { display:flex; align-items:center; justify-content:flex-start; padding-left:4px; gap:8px; font-size:14px; font-weight:600; margin:0; cursor:pointer; color:var(--br); }
   .row .chk { padding-left:0; }
-  .chk input { accent-color:var(--g); width:16px; height:16px; }
-  .btn { gap:6px; background:var(--rd); color:#fff; transition:transform .08s; }
+  .chk input { accent-color:#111; width:16px; height:16px; }
+  .btn { gap:6px; background:#111; color:#fff; transition:transform .08s; }
   .btn:active { transform:scale(.97); }
-  .btn.pinkbtn { background:var(--p); }
-  .btn.green { background:var(--g); margin-top:0; }
-  .btn .vi { color:var(--y); }
-  .btn.alt { background:var(--y); color:var(--p); margin-top:0; }
+  .btn.pinkbtn { background:#111; }
+  .btn.green { background:#111; margin-top:0; }
+  .btn .vi { color:#ff8fc2; }
+  .btn.alt { background:transparent; color:#111; box-shadow:inset 0 0 0 1.5px #111; margin-top:0; }
   .btn:disabled { opacity:.75; cursor:default; }
   .btns .btn { padding:0 4px; white-space:nowrap; }
   .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -738,11 +738,11 @@ function renderPoster() {
   g.drawImage(lo, 0, 0, W, H);
   g.filter = 'none';
 
-  // poster paper (cyan on the home screen, the chosen colour in the editor)
+  // poster paper (black on the home screen, the chosen colour in the editor)
   g.save();
   g.shadowColor = 'rgba(120,0,50,.35)'; g.shadowBlur = 22*DPR; g.shadowOffsetY = 8*DPR;
   gr = g.createLinearGradient(0, P.y, 0, P.y + P.h);
-  if (startMode) { gr.addColorStop(0, '#c4f4ef'); gr.addColorStop(.4, '#68d6de'); gr.addColorStop(1, '#2fb9cc'); }
+  if (startMode) { gr.addColorStop(0, '#2b2b2b'); gr.addColorStop(.4, '#141414'); gr.addColorStop(1, '#000000'); }
   else { gr.addColorStop(0, mixHex(state.wall, '#ffffff', .55)); gr.addColorStop(.4, state.wall); gr.addColorStop(1, mixHex(state.wall, '#00303a', .18)); }
   g.fillStyle = gr; g.beginPath(); g.roundRect(P.x, P.y, P.w, P.h, 24); g.fill();
   g.restore();

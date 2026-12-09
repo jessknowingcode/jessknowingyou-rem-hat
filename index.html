@@ -453,9 +453,9 @@ function step() {
       const d = Math.sqrt(d2) || 1e-3, w = 1 - d/R;
       X[k] += mvx*w*0.35; Y[k] += mvy*w*0.15;
       if (d < core) { const p = core-d; X[k] += dx/d*p*0.5; Y[k] += dy/d*p*0.2; }
-      if (speed > 2 && w > .5) hits++;
+      if (speed > .8 && w > .4) hits++;
     }
-    if (hits) clack(Math.min(.25, .03 + hits*.006) * Math.min(1, speed/15));
+    if (hits) clack(Math.min(.35, .08 + hits*.01) * Math.min(1, .3 + speed/8));
     mouse.lx = mouse.x; mouse.ly = mouse.y;
   }
   // follow-the-leader: keeps each string inextensible, anchored at the top.
@@ -481,12 +481,18 @@ function shake() {
 }
 
 // ---------- sound ----------
-let actx = null, noise = null, lastClack = 0;
+let actx = null, noise = null, master = null, lastClack = 0;
 function initAudio() {
   if (actx) return;
+  // iPhone: play through the silent switch like a video would (Safari 17+)
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   actx = new (window.AudioContext || window.webkitAudioContext)();
-  noise = actx.createBuffer(1, actx.sampleRate*0.06, actx.sampleRate);
-  const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length, 4);
+  noise = actx.createBuffer(1, actx.sampleRate*0.05, actx.sampleRate);
+  const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length, 6);
+  // compressor lets many clacks stack up loud without clipping
+  const comp = actx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 6;
+  master = actx.createGain(); master.gain.value = 1.6;
+  master.connect(comp).connect(actx.destination);
 }
 // browsers only allow sound after a tap/click/key, so unlock it on the first one
 function unlockAudio() {
@@ -495,17 +501,24 @@ function unlockAudio() {
   // iOS also wants a sound started inside the gesture
   const s = actx.createBufferSource(); s.buffer = actx.createBuffer(1, 1, 22050); s.connect(actx.destination); s.start(0);
 }
-['pointerdown', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, unlockAudio, { capture:true, passive:true }));
+['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlockAudio, { capture:true, passive:true }));
+// one clack = a short hard "tick" (bead on bead) plus a little noise rattle
 function clack(vol) {
   const now = performance.now(); if (now - lastClack < 28) return; lastClack = now;
   initAudio();
   if (actx.state !== 'running') return;
   const t = actx.currentTime;
   const src = actx.createBufferSource(); src.buffer = noise;
-  const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2200 + Math.random()*3500; f.Q.value = 6;
-  const gn = actx.createGain(); gn.gain.value = vol;
-  src.connect(f).connect(gn).connect(actx.destination);
+  const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800 + Math.random()*3000; f.Q.value = 3;
+  const gn = actx.createGain(); gn.gain.value = vol * 1.5;
+  src.connect(f).connect(gn).connect(master);
   src.start(t);
+  for (let i = 0, n = 1 + (Math.random() < .5); i < n; i++) {
+    const o = actx.createOscillator(), og = actx.createGain(), at = t + i*(.012 + Math.random()*.02);
+    o.type = 'triangle'; o.frequency.value = 2400 + Math.random()*2600;
+    og.gain.setValueAtTime(vol * .9, at); og.gain.exponentialRampToValueAtTime(.0001, at + .035);
+    o.connect(og).connect(master); o.start(at); o.stop(at + .04);
+  }
 }
 
 // ---------- drawing ----------
@@ -1028,16 +1041,8 @@ $('save').addEventListener('click', async () => {
   if (h) await writeFile(h, blob); else saveBlob(blob, name);
   flash(btn, 'Saved ✓', 'Save JPEG');
 });
-let pendingVideo = null;
 $('video').addEventListener('click', async () => {
   const btn = $('video');
-  // iPhone only: the share sheet needs a fresh tap after a 5 s recording
-  if (pendingVideo) {
-    const v = pendingVideo; pendingVideo = null;
-    const r = await shareToPhotos(v.blob, v.name);
-    if (r === 'unsupported' || r === 'blocked') saveBlob(v.blob, v.name);
-    return flash(btn, r === 'cancel' ? 'Save video' : 'Saved ✓', 'Save video');
-  }
   if (!window.MediaRecorder || !cv.captureStream) { alert('Sorry, video recording isn’t supported in this browser.'); return; }
   const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
   const ext = type.includes('mp4') || !type ? 'mp4' : 'webm';
@@ -1054,8 +1059,8 @@ $('video').addEventListener('click', async () => {
     if (handle) { await writeFile(handle, blob); return flash(btn, 'Saved ✓', 'Save video'); }
     if (isIOS) {
       const r = await shareToPhotos(blob, name);
-      if (r === 'blocked') { pendingVideo = { blob, name }; btn.disabled = false; btn.textContent = 'Save to Photos ↓'; return; }
-      if (r === 'unsupported') saveBlob(blob, name);
+      // the share sheet can be refused once the tap is 5 s old; download straight away instead of asking for another tap
+      if (r === 'unsupported' || r === 'blocked') saveBlob(blob, name);
       return flash(btn, r === 'cancel' ? 'Save video' : 'Saved ✓', 'Save video');
     }
     saveBlob(blob, name);

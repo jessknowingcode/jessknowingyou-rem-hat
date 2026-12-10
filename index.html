@@ -42,11 +42,15 @@
   .btn.green { background:#111; margin-top:0; }
   .btn .vi { color:#ff8fc2; }
   .btn.alt { background:transparent; color:#111; box-shadow:inset 0 0 0 1.5px #111; margin-top:0; }
-  #saveSheet { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.45); }
+  /* iOS-style action sheet, only shown if the share sheet needs another tap */
+  #saveSheet { position:fixed; inset:0; z-index:50; display:flex; align-items:flex-end; justify-content:center; padding:8px 8px calc(8px + env(safe-area-inset-bottom)); background:rgba(0,0,0,.4); font-family:-apple-system,BlinkMacSystemFont,"Be Vietnam Pro",sans-serif; }
   #saveSheet[hidden] { display:none; }
-  #saveSheet .sheet { width:100%; max-width:340px; background:#fff; border-radius:24px; padding:24px; display:flex; flex-direction:column; gap:12px; text-align:center; }
-  #saveSheet video { width:100%; max-height:50vh; object-fit:contain; border-radius:12px; background:#f3f3f3; }
-  #saveSheet p { margin:0; font-weight:500; font-size:13px; color:#555; }
+  #saveSheet .sheet { width:100%; max-width:420px; display:flex; flex-direction:column; gap:8px; animation:sheetUp .25s ease-out; }
+  @keyframes sheetUp { from { transform:translateY(100%); } }
+  #saveSheet .grpb { background:rgba(249,249,249,.94); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); border-radius:14px; overflow:hidden; }
+  #saveSheet p { margin:0; padding:14px; font-size:13px; font-weight:400; color:#8a8a8e; text-align:center; border-bottom:.5px solid rgba(60,60,67,.29); }
+  #saveSheet button { display:block; width:100%; height:57px; border:0; background:transparent; font:inherit; font-size:20px; font-weight:400; color:#007aff; cursor:pointer; }
+  #saveSheet button.cancel { background:#fff; border-radius:14px; font-weight:600; }
   .btn:disabled { opacity:.75; cursor:default; }
   .btns .btn { padding:0 4px; white-space:nowrap; }
   .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -207,10 +211,11 @@ body:not(.start) main { margin-top:0; }
 
 <div id="saveSheet" hidden>
   <div class="sheet">
-    <video id="savePrev" playsinline muted loop autoplay></video>
-    <button class="btn" id="savePhotos">Save to Photos</button>
-    <p>Then tap <b>Save Video</b> in the menu</p>
-    <button class="btn alt" id="saveClose">Close</button>
+    <div class="grpb">
+      <p>Your video is ready</p>
+      <button id="savePhotos">Save Video</button>
+    </div>
+    <button id="saveClose" class="cancel">Cancel</button>
   </div>
 </div>
 <script>
@@ -1055,18 +1060,13 @@ $('save').addEventListener('click', async () => {
   if (h) await writeFile(h, blob); else saveBlob(blob, name);
   flash(btn, 'Saved ✓', 'Save JPEG');
 });
-let sheetFile = null, sheetUrl = null;
+let sheetFile = null;
 function openSaveSheet(blob, name) {
   sheetFile = { blob, name };
-  if (sheetUrl) URL.revokeObjectURL(sheetUrl);
-  sheetUrl = URL.createObjectURL(blob);
-  const v = $('savePrev'); v.src = sheetUrl; v.play().catch(() => {});
-  $('savePhotos').textContent = 'Save to Photos';
   $('saveSheet').hidden = false;
 }
 function closeSaveSheet() {
-  $('saveSheet').hidden = true; $('savePrev').removeAttribute('src');
-  if (sheetUrl) { URL.revokeObjectURL(sheetUrl); sheetUrl = null; }
+  $('saveSheet').hidden = true;
   sheetFile = null;
 }
 $('savePhotos').addEventListener('click', async () => {
@@ -1093,11 +1093,13 @@ $('video').addEventListener('click', async () => {
     const blob = new Blob(chunks, { type: rec.mimeType || 'video/webm' });
     const name = 'rem-hat.' + (blob.type.includes('mp4') ? 'mp4' : 'webm');
     if (handle) { await writeFile(handle, blob); return flash(btn, 'Saved ✓', 'Save video'); }
-    // phones: the share sheet (Save Video → Photos) needs a fresh tap, the record tap is 5 s old by now
+    // phones: open the system share sheet (Save Video → Photos) straight away;
+    // if the phone says the record tap is too old, ask for one more tap with an action sheet
     const file = new File([blob], name, { type: blob.type });
     if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
-      openSaveSheet(blob, name);
       btn.disabled = false; btn.textContent = 'Save video';
+      const r = await shareToPhotos(blob, name);
+      if (r === 'blocked') openSaveSheet(blob, name);
       return;
     }
     saveBlob(blob, name);

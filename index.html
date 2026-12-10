@@ -42,6 +42,11 @@
   .btn.green { background:#111; margin-top:0; }
   .btn .vi { color:#ff8fc2; }
   .btn.alt { background:transparent; color:#111; box-shadow:inset 0 0 0 1.5px #111; margin-top:0; }
+  #saveSheet { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.45); }
+  #saveSheet[hidden] { display:none; }
+  #saveSheet .sheet { width:100%; max-width:340px; background:#fff; border-radius:24px; padding:24px; display:flex; flex-direction:column; gap:12px; text-align:center; }
+  #saveSheet video { width:100%; max-height:50vh; object-fit:contain; border-radius:12px; background:#f3f3f3; }
+  #saveSheet p { margin:0; font-weight:500; font-size:13px; color:#555; }
   .btn:disabled { opacity:.75; cursor:default; }
   .btns .btn { padding:0 4px; white-space:nowrap; }
   .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -200,6 +205,14 @@ body:not(.start) main { margin-top:0; }
   <div class="hint" id="hint">Tap the curtain · or drop a photo anywhere</div>
 </main>
 
+<div id="saveSheet" hidden>
+  <div class="sheet">
+    <video id="savePrev" playsinline muted loop autoplay></video>
+    <button class="btn" id="savePhotos">Save to Photos</button>
+    <p>Then tap <b>Save Video</b> in the menu</p>
+    <button class="btn alt" id="saveClose">Close</button>
+  </div>
+</div>
 <script>
 (() => {
 const cv = document.getElementById('c');
@@ -972,7 +985,7 @@ $('sun').addEventListener('change', e => state.sun = e.target.checked);
 $('shake').addEventListener('click', shake);
 const download = (href, name) => { const a = document.createElement('a'); a.download = name; a.href = href; a.click(); };
 // desktop: "Save as" dialog where supported; iPhone: share sheet (Save Image / Save Video → Photos);
-// Android: plain download, which shows up in the Photos/Gallery "Download" album
+// Android: share sheet too (Save to Photos / Gallery); plain download if sharing is not available
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isMobile = isIOS || /Android|Mobi/i.test(navigator.userAgent);
 function saveBlob(blob, name) {
@@ -1031,7 +1044,8 @@ $('save').addEventListener('click', async () => {
   // build the JPEG synchronously so the share sheet still counts as part of the tap
   const blob = dataURLBlob(drawStillCrop().toDataURL('image/jpeg', 0.92)), name = 'rem-hat.jpg';
   btn.disabled = true;
-  if (isIOS) {
+  if (isMobile) {
+    // straight from the tap, so the share sheet (Save Image → Photos) is allowed
     const r = await shareToPhotos(blob, name);
     if (r === 'unsupported' || r === 'blocked') saveBlob(blob, name);
     return flash(btn, r === 'cancel' ? 'Save JPEG' : 'Saved ✓', 'Save JPEG');
@@ -1041,6 +1055,28 @@ $('save').addEventListener('click', async () => {
   if (h) await writeFile(h, blob); else saveBlob(blob, name);
   flash(btn, 'Saved ✓', 'Save JPEG');
 });
+let sheetFile = null, sheetUrl = null;
+function openSaveSheet(blob, name) {
+  sheetFile = { blob, name };
+  if (sheetUrl) URL.revokeObjectURL(sheetUrl);
+  sheetUrl = URL.createObjectURL(blob);
+  const v = $('savePrev'); v.src = sheetUrl; v.play().catch(() => {});
+  $('savePhotos').textContent = 'Save to Photos';
+  $('saveSheet').hidden = false;
+}
+function closeSaveSheet() {
+  $('saveSheet').hidden = true; $('savePrev').removeAttribute('src');
+  if (sheetUrl) { URL.revokeObjectURL(sheetUrl); sheetUrl = null; }
+  sheetFile = null;
+}
+$('savePhotos').addEventListener('click', async () => {
+  if (!sheetFile) return;
+  const r = await shareToPhotos(sheetFile.blob, sheetFile.name);
+  if (r === 'unsupported' || r === 'blocked') saveBlob(sheetFile.blob, sheetFile.name);
+  if (r !== 'cancel') closeSaveSheet();
+});
+$('saveClose').addEventListener('click', closeSaveSheet);
+$('saveSheet').addEventListener('click', e => { if (e.target === $('saveSheet')) closeSaveSheet(); });
 $('video').addEventListener('click', async () => {
   const btn = $('video');
   if (!window.MediaRecorder || !cv.captureStream) { alert('Sorry, video recording isn’t supported in this browser.'); return; }
@@ -1057,11 +1093,12 @@ $('video').addEventListener('click', async () => {
     const blob = new Blob(chunks, { type: rec.mimeType || 'video/webm' });
     const name = 'rem-hat.' + (blob.type.includes('mp4') ? 'mp4' : 'webm');
     if (handle) { await writeFile(handle, blob); return flash(btn, 'Saved ✓', 'Save video'); }
-    if (isIOS) {
-      const r = await shareToPhotos(blob, name);
-      // the share sheet can be refused once the tap is 5 s old; download straight away instead of asking for another tap
-      if (r === 'unsupported' || r === 'blocked') saveBlob(blob, name);
-      return flash(btn, r === 'cancel' ? 'Save video' : 'Saved ✓', 'Save video');
+    // phones: the share sheet (Save Video → Photos) needs a fresh tap, the record tap is 5 s old by now
+    const file = new File([blob], name, { type: blob.type });
+    if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+      openSaveSheet(blob, name);
+      btn.disabled = false; btn.textContent = 'Save video';
+      return;
     }
     saveBlob(blob, name);
     flash(btn, 'Saved ✓', 'Save video');
